@@ -3162,6 +3162,278 @@ dialog.ga-play {
     padding: 0 1%;
   }
 }
+.ga-track,
+.ga-curtain[hidden] {
+  display: none !important;
+}
+.ga-tank .ga-track {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #a1f4d9;
+}
+.ga-rank {
+  white-space: nowrap;
+}
+.ga-exp {
+  flex: 1;
+  background: #061d26;
+  box-shadow: 0 0 0 1px #47646b;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 7px;
+}
+.ga-exp i {
+  display: block;
+  height: 100%;
+  background: #6addb0;
+  box-shadow: inset 0 2px #a0f1cb;
+}
+.ga-target {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #0c222b;
+  min-width: 53%;
+  border-radius: 7px;
+  border: 1px solid #5d747a;
+  padding: 4px 8px;
+  color: #ffd38a;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ga-target.engaged {
+  border-color: #f69075;
+  background: #431f32;
+  color: #fff6dd;
+}
+.ga-target.alert {
+  background: #a12d30;
+  color: #fff;
+  border-color: #ffb780;
+}
+.ga-target.engaged:before {
+  position: absolute;
+  content: '';
+  background: linear-gradient(100deg, #ad343a, #db523a);
+  inset: 0 auto 0 0;
+  width: var(--hp);
+}
+.ga-target > * {
+  position: relative;
+}
+.ga-eta {
+  color: #fff;
+}
+.ga-tank .ga-hud {
+  padding: 6px 10px;
+}
+.ga-tank .ga-stage {
+  margin: 4px 3px 5px;
+}
+.ga-tank .ga-unit {
+  gap: 6px;
+}
+.ga-tank .ga-track:has(.engaged) .ga-exp {
+  min-width: 12px;
+}
+.ga-curtain {
+  position: absolute;
+  inset: 49px 0 0;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  background: #041920af;
+  border-radius: 16px;
+  touch-action: pan-y;
+  grid-template-rows: minmax(0, 1fr);
+}
+.ga-draft {
+  width: min(96%, 380px);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(155deg, #20414a, #0e262d);
+  padding: 21px 15px 16px;
+  border: 1px solid #709390;
+  box-shadow: 0 8px 26px #03101496;
+  border-radius: 22px;
+  text-align: center;
+  color: #fff8ed;
+  touch-action: pan-y;
+}
+.ga-prize {
+  color: #ffc963;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+.ga-draft h2 {
+  font-size: 22px;
+  margin: 5px 0 17px;
+}
+.ga-options {
+  display: grid;
+  gap: 10px;
+}
+.ga-draft .ga-pick {
+  touch-action: manipulation;
+  border: 2px solid #eee5ce;
+  box-shadow: 0 4px #091f25;
+  border-radius: 13px;
+  white-space: normal;
+  text-align: left;
+  padding: 12px 9px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  background: #fff9eb;
+  color: #163a40;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.45;
+}
+.ga-pick:active {
+  transform: translateY(2px);
+}
+.ga-pick:focus-visible {
+  outline: 3px solid #81fedb;
+  outline-offset: 2px;
+}
+.ga-pick i {
+  display: grid;
+  place-items: center;
+  background: #19534f;
+  color: #8ef5c3;
+  border-radius: 10px;
+  width: 40px;
+  height: 42px;
+  font:
+    bold 26px 'Segoe UI Symbol',
+    sans-serif;
+  flex-shrink: 0;
+}
+.ga-pick:nth-child(2) i {
+  background: #513363;
+  color: #efd0ff;
+}
+.ga-pick:nth-child(3) i {
+  background: #8d3d25;
+  color: #ffda82;
+}
+.ga-pick b,
+.ga-pick small,
+.ga-pick em {
+  display: block;
+}
+.ga-pick b {
+  font-size: 16px;
+}
+.ga-pick small {
+  font-size: 12px;
+  color: #3c5557;
+}
+.ga-pick em {
+  font-size: 11px;
+  margin-top: 4px;
+  font-style: normal;
+  font-weight: 700;
+  color: #a25118;
+}
+.ga-pick strong {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #0b6659;
+}
+.ga-draft .ga-pick.fusion {
+  background: #ffdf90;
+  border-color: #ffa933;
+}
+.ga-choose-tip {
+  color: #b3cfcb;
+  font-size: 12px;
+  margin-top: 17px;
+}
+@media (max-width: 365px), (max-height: 695px) {
+  .ga-tank .ga-unit {
+    gap: 4px;
+  }
+  .ga-tank .ga-track {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .ga-target {
+    padding: 3px 6px;
+    gap: 5px;
+  }
+  .ga-tank .ga-hud {
+    padding: 4px 9px;
+  }
+  .ga-draft {
+    padding: 12px 8px;
+  }
+  .ga-pick i {
+    width: 32px;
+    height: 34px;
+    font-size: 22px;
+  }
+  .ga-draft .ga-pick {
+    padding: 8px 6px;
+    gap: 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .ga-tank .ga-track {
+    position: absolute;
+    top: 53px;
+    left: 32%;
+    right: 32%;
+    z-index: 1;
+  }
+  .ga-tank .ga-level,
+  .ga-rank,
+  .ga-exp {
+    display: none;
+  }
+  .ga-target {
+    flex: 1;
+    justify-content: center;
+    font-size: 10px;
+  }
+  .ga-draft {
+    width: 98%;
+    padding: 8px;
+  }
+  .ga-options {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .ga-draft .ga-pick {
+    display: block;
+    position: relative;
+  }
+  .ga-pick strong {
+    position: absolute;
+    right: 7px;
+    top: 6px;
+  }
+  .ga-pick i {
+    display: none;
+  }
+  .ga-draft h2 {
+    font-size: 17px;
+    margin: 4px;
+  }
+  .ga-choose-tip {
+    margin-top: 8px;
+  }
+}
     </style>
 </head>
 
@@ -4389,9 +4661,9 @@ dialog.ga-play {
       id: 'tank-endless',
       name: '坦克突围',
       tag: '无尽生存',
-      desc: '守住阵地，拾取补给，挑战无尽增援。',
+      desc: '升级武器，挑战五大首领和无尽增援。',
       color: '#286657',
-      goal: '敌车持续增援，红圈提示落点。\n左手移动，右手按住自动瞄准射击。\n拖动开火键瞄准，碰到道具即可拾取。',
+      goal: '击毁敌车升级，三选一强化战车。\n左手移动，按住开火，拖动手动瞄准。\n第 1、3、5、8、10 分钟迎战首领。',
       tip: '左手移动 · 按住开火自动瞄准 · 拖动手瞄',
       keys: '方向键 / WASD 移动 · 空格自动瞄准 · P 暂停',
     },
@@ -4455,12 +4727,14 @@ dialog.ga-play {
   <div class="ga-bar"><button class="ga-tool ga-return">${icon('back')}大厅</button><b id="ga-title"></b><button class="ga-tool ga-audio"></button><button class="ga-tool ga-pause"></button></div>
   <div class="ga-hud"><span class="ga-points"></span><span class="ga-level"></span><span class="ga-health"></span></div>
   <div class="ga-telemetry"><span class="ga-region"></span><span class="ga-timer"></span><span class="ga-danger"></span></div>
+  <div class="ga-track"><span class="ga-rank"></span><div class="ga-exp"><i></i></div><div class="ga-target"><b class="ga-next"></b><span class="ga-eta"></span></div></div>
   <div class="ga-stage"><canvas width="720" height="864"></canvas>
-    <div class="ga-shade" hidden><div class="ga-sheet" aria-live="polite"><h2></h2><p></p><div class="ga-guide"><span>草丛隐蔽</span><span>黄箭头加速</span><span>油桶爆炸</span></div><button class="ga-start"></button><button class="ga-again">重新开始</button></div></div>
+    <div class="ga-shade" hidden><div class="ga-sheet" aria-live="polite"><h2></h2><p></p><div class="ga-guide"><span>武器进化</span><span>首领战利品</span><span>无限循环</span></div><button class="ga-start"></button><button class="ga-again">重新开始</button></div></div>
   </div>
   <div class="ga-rail"><div class="ga-powers"></div><div class="ga-legend"><span><b>ϟ</b> 速射</span><span><b>◇</b> 护盾</span><span><b>✚</b> 维修</span><span>散射 · 冰冻</span></div></div>
   <div class="ga-pad"><div class="ga-stick" aria-label="方向摇杆"><svg viewBox="0 0 100 100"><path d="M50 1L41 13h18zM50 99L41 87h18zM1 50l12-9v18zm98 0L87 41v18z"/></svg><i class="ga-knob"></i></div><span class="ga-aim-mode"></span><button aria-label="按住开火，拖动瞄准" class="ga-fire">开火</button></div>
-  <div class="ga-tip"></div></div>`;
+  <div class="ga-tip"></div>
+  <div class="ga-curtain" hidden><section class="ga-draft" aria-live="polite"><div class="ga-prize"></div><h2></h2><div class="ga-options"></div><div class="ga-choose-tip"></div></section></div></div>`;
   document.body.append(dialog);
   const $ = (s) => dialog.querySelector(s),
     board = $('canvas'),
@@ -4850,6 +5124,7 @@ dialog.ga-play {
     s.player = unit(104, 'player');
     s.hp = 5;
     s.guard = 2.4;
+    initCampaign(s);
     s.enemies = [unit(1, 'scout'), unit(8, 'standard'), unit(s.map[39] === 'o' ? 29 : 39, 'scout')];
     s.enemies.forEach((e, i) => (e.serial = i + 1));
     s.kills = 0;
@@ -4892,20 +5167,20 @@ dialog.ga-play {
   }
   function collect(s) {
     for (const a of s.pickups) {
-      if (a.ttl <= 0 || distance(s.player, a) > 24) continue;
+      if (a.ttl <= 0 || distance(s.player, a) > (s.skills.magnet ? 84 : 24)) continue;
       const power = drops[a.kind];
       a.ttl = 0;
-      let text = power.label + ' +' + power.secs + 's';
+      let text = power.label + ' +' + Math.ceil(power.secs * (1 + s.skills.duration * 0.25)) + 's';
       if (a.kind === 'repair') {
-        if (s.hp === 5) {
+        if (s.hp === s.maxHp) {
           s.score += 80;
           text = '满血 +80';
         } else {
-          const heal = Math.min(2, 5 - s.hp);
+          const heal = Math.min(2, s.maxHp - s.hp);
           s.hp += heal;
           text = '维修 +' + heal;
         }
-      } else s.buff[a.kind] = power.secs;
+      } else s.buff[a.kind] = Math.max(s.buff[a.kind], power.secs * (1 + s.skills.duration * 0.25));
       impact(s, 'bonus', a.x, a.y, power.color, text);
       tankSound('bonus');
     }
@@ -4939,7 +5214,12 @@ dialog.ga-play {
         if (dx * dx + dy * dy < radius * radius) return false;
       }
     }
-    const overlap = (b) => a !== b && (x - b.x) ** 2 + (y - b.y) ** 2 < 26 ** 2;
+    const overlap = (b) => {
+      if (a === b) return false;
+      const next = (x - b.x) ** 2 + (y - b.y) ** 2;
+      // A charging commander can cross a unit. Always allow it to move out again.
+      return next < (b === s.boss ? 39 : 26) ** 2 && next < (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+    };
     return !overlap(s.player) && !s.enemies.some(overlap);
   }
   function translateTank(s, a, dx, dy) {
@@ -4962,7 +5242,9 @@ dialog.ga-play {
       y = controls.my;
     }
     const power = Math.hypot(x, y),
-      step = (dt * 144 * (s.map[at(p.x, p.y)] === '=' ? 1.33 : 1)) / Math.max(1, power);
+      step =
+        (dt * 144 * (1 + 0.12 * s.skills.speed) * (s.map[at(p.x, p.y)] === '=' ? 1.33 : 1)) /
+        Math.max(1, power);
     if (power > 0.01) {
       const travel = translateTank(s, p, x * step, y * step);
       if (!travel) p.heading = Math.atan2(y, x);
@@ -4995,21 +5277,815 @@ dialog.ga-play {
     }
     if (shooting && p.cool <= 0) {
       shoot(s, p, true);
-      p.cool = s.buff.rapid > 0 ? 0.118 : 0.26;
+      p.cool = Math.max(
+        0.056,
+        (s.buff.rapid > 0 ? 0.13 : 0.26) / ((1 + 0.25 * s.skills.rapid) * (s.evolved.gatling ? 1.5 : 1)),
+      );
       controls.pending = 0;
     }
     controls.pending = Math.max(0, controls.pending - dt);
   }
+  // [name, description, rank cap, emblem]
+  const perks = {
+    power: ['重型弹头', '主炮伤害 +35%', 5, '✦'],
+    rapid: ['极速射击', '射速 +25%', 4, 'ϟ'],
+    multi: ['多重射击', '增加两发侧翼炮弹', 2, '⋔'],
+    bounce: ['弹射炮弹', '钢墙或边界反弹 +1 次', 2, '↗'],
+    pierce: ['穿甲弹', '额外贯穿 1 名敌人', 3, '➤'],
+    blast: ['爆炸弹', '命中产生范围伤害', 3, '✹'],
+    ice: ['冰冻弹', '减缓敌军行动，持续 1.5 秒', 2, '❄'],
+    fire: ['燃烧弹', '命中后持续灼烧 2 秒', 3, '♨'],
+    rocket: ['追踪导弹', '自动发射制导弹，升级缩短间隔', 3, '➹'],
+    laser: ['激光炮', '自动向敌人发射穿透激光', 3, '↯'],
+    orbit: ['环绕护盾', '增加一枚拦截敌弹的卫星', 3, '◎'],
+    armor: ['复合装甲', '生命上限 +2，立即回复 2 点', 3, '⬡'],
+    speed: ['涡轮引擎', '移动速度 +12%', 3, '»'],
+    heal: ['自动维修', '每 22 秒回血，升级缩短间隔', 3, '✚'],
+    drain: ['战地回收', '每击毁 12 辆敌车恢复 1 点生命', 1, '♥'],
+    revive: ['备用核心', '本局首次阵亡时满血复活', 1, '✧'],
+    magnet: ['补给磁吸', '自动吸收 84 像素内的道具', 1, '⊕'],
+    barrier: ['强化防护', '受伤保护时间 +0.45 秒', 3, '◇'],
+    crit: ['弱点打击', '主炮双倍伤害概率 +12%', 4, '✛'],
+    range: ['高速弹药', '主炮弹速 +20%', 3, '➜'],
+    duration: ['长效补给', '临时增益持续时间 +25%', 3, '◷'],
+    supply: ['空投支援', '补给间隔缩短 2 秒', 3, '▣'],
+    chain: ['连锁闪电', '命中时电击邻近目标', 3, 'ϟ'],
+    focus: ['猎王弹药', '对 BOSS 伤害 +30%', 3, '✥'],
+    patch: ['战地急救', '立即恢复 3 点生命', Infinity, '✚'],
+    shield: ['应急护盾', '立即获得 12 秒护盾', Infinity, '◇'],
+    stock: ['重装补给', '立即获得 15 秒速射和散射', Infinity, '⋔'],
+  };
+  const fusions = {
+    gatling: ['加特林炮', '射速再提升 50%', 'rapid', 'multi'],
+    swarm: ['蜂群导弹', '每轮齐发 4 枚导弹', 'blast', 'rocket'],
+    ray: ['毁灭射线', '激光伤害翻倍，冷却减半', 'pierce', 'laser'],
+    storm: ['极寒风暴', '爆炸冻结周围敌人', 'ice', 'blast'],
+    hail: ['弹幕风暴', '额外两枚侧弹，反弹次数翻倍', 'bounce', 'multi'],
+    aura: ['烈焰装甲', '持续灼烧周围的敌人', 'orbit', 'fire'],
+  };
+  function initCampaign(s) {
+    Object.assign(s, {
+      maxHp: 5,
+      boss: null,
+      bossCount: 0,
+      rest: 0,
+      hazards: [],
+      summon: 0,
+      rank: 1,
+      xp: 0,
+      skills: {},
+      evolved: {},
+      reward: null,
+      revived: false,
+      laserTime: 0,
+      rocketTime: 0,
+      healTime: 0,
+      auraTime: 0,
+      beams: [],
+      chainTime: 0,
+      regen: 0,
+    });
+    for (const key in perks) s.skills[key] = 0;
+  }
+  const needed = (s) => Math.min(85, 4 + (s.rank - 1) * 3);
+  function eligible(s) {
+    return Object.keys(fusions).filter(
+      (k) => !s.evolved[k] && fusions[k].slice(2).every((x) => s.skills[x]),
+    );
+  }
+  function optionsFor(s) {
+    const pool = Object.keys(perks).filter((k) => s.skills[k] < perks[k][2] && perks[k][2] !== Infinity);
+    const keys = [];
+    for (const k of ['shield', 'stock', 'patch']) if (pool.length < 3) pool.push(k);
+    const take = (list) => list[Math.floor(rand(list.length))];
+    while (keys.length < 3) {
+      const pairs = Object.entries(fusions)
+        .filter(([k]) => !s.evolved[k])
+        .flatMap(([, f]) =>
+          f.slice(2).filter((k, i) => !s.skills[k] && s.skills[f[3 - i]] && pool.includes(k)),
+        );
+      const priority = pool.filter((k) =>
+        [
+          'multi',
+          'rapid',
+          'rocket',
+          'laser',
+          'blast',
+          'orbit',
+          'armor',
+          'drain',
+          'heal',
+          'power',
+        ].includes(k),
+      );
+      const k =
+        keys.length === 0 && priority.length
+          ? take(priority)
+          : keys.length === 1 && pairs.length
+            ? take(pairs)
+            : take(pool);
+      pool.splice(pool.indexOf(k), 1);
+      keys.push(k);
+    }
+    return keys;
+  }
+  function loadout(s) {
+    const names = Object.keys(s.evolved).map((k) => fusions[k][0]);
+    return names
+      .concat(
+        Object.keys(perks)
+          .filter((k) => s.skills[k] && isFinite(perks[k][2]))
+          .map((k) => perks[k][0] + (s.skills[k] > 1 ? '×' + s.skills[k] : '')),
+      )
+      .join(' · ');
+  }
+  function award(s, k, boss) {
+    const p = perks[k],
+      n = boss ? Math.min(2, p[2] - s.skills[k]) : 1;
+    s.skills[k] += n;
+    if (k === 'armor') {
+      s.maxHp += 2 * n;
+      s.hp += 2 * n;
+    }
+    if (k === 'patch') s.hp = Math.min(s.maxHp, s.hp + 3);
+    if (k === 'shield') s.buff.shield = Math.max(s.buff.shield, 12);
+    if (k === 'stock') s.buff.rapid = s.buff.spread = 15;
+    if (k === 'heal') s.healTime = 22 - 5 * (s.skills.heal - 1);
+    const names = eligible(s);
+    for (const key of names) s.evolved[key] = true;
+    s.guard = Math.max(s.guard, 1.5);
+    impact(
+      s,
+      'bonus',
+      s.player.x,
+      s.player.y,
+      '#aafce0',
+      names.length ? '进化 · ' + fusions[names[0]][0] : p[0],
+    );
+    tankSound(names.length ? 'victory' : 'bonus');
+  }
+  function offer(s) {
+    const boss = s.reward;
+    if (!boss) {
+      s.xp -= needed(s);
+      s.rank++;
+    }
+    switchMode('choose');
+    const panel = $('.ga-draft'),
+      list = $('.ga-options');
+    $('.ga-prize').textContent = boss
+      ? '击破 ' + boss + (s.healed ? '  ·  回复 ' + s.healed + ' 点生命' : '  ·  装甲完好')
+      : '战车升级  /  LV ' + s.rank;
+    $('.ga-draft h2').textContent = boss ? '首领战利品' : '选择一项强化';
+    $('.ga-choose-tip').textContent = boss
+      ? '可升级的技能最多连升两级'
+      : '战斗已暂停 · 强化持续至本局结束';
+    const keys = optionsFor(s);
+    list.replaceChildren();
+    for (const k of keys) {
+      const [name, desc, cap, glyph] = perks[k],
+        n = Math.min(boss ? 2 : 1, cap - s.skills[k]);
+      const pair = Object.entries(fusions)
+        .filter(([id, f]) => !s.evolved[id] && f.slice(2).includes(k))
+        .map(([, f]) => {
+          const other = f[2] === k ? f[3] : f[2];
+          return {
+            ready: !!s.skills[other],
+            label: (s.skills[other] ? '进化为 ' : '搭配' + perks[other][0] + ' → ') + f[0],
+            desc: f[1],
+          };
+        })
+        .sort((a, b) => Number(b.ready) - Number(a.ready))[0];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ga-pick' + (pair?.ready ? ' fusion' : '');
+      card.innerHTML =
+        '<i>' +
+        glyph +
+        '</i><span><b>' +
+        name +
+        '</b><small>' +
+        desc +
+        '</small>' +
+        (pair ? '<em>' + pair.label + (pair.ready ? ' · ' + pair.desc : '') + '</em>' : '') +
+        '</span><strong>' +
+        (cap === Infinity ? '即时' : pair?.ready ? '进化' : '+' + n) +
+        '</strong>';
+      card.dataset.skill = k;
+      card.onclick = () => {
+        if (mode !== 'choose' || state !== s || !card.isConnected) return;
+        award(s, k, boss);
+        s.reward = null;
+        switchMode('play');
+        paint();
+      };
+      list.appendChild(card);
+    }
+    panel.scrollTop = 0;
+    dialog.focus({ preventScroll: true });
+    tankSound(boss ? 'victory' : 'level');
+  }
+  function closest(s, from, ignore) {
+    let t = null,
+      d = Infinity;
+    for (const e of s.enemies)
+      if (e !== ignore && e.hp > 0 && distance(e, from) < d) {
+        t = e;
+        d = distance(e, from);
+      }
+    return t;
+  }
+  function satellites(s) {
+    const out = [];
+    for (let i = 0; i < s.skills.orbit; i++) {
+      const a = s.time * 3 + (i * tau) / s.skills.orbit;
+      out.push({ x: s.player.x + Math.cos(a) * 41, y: s.player.y + Math.sin(a) * 41 });
+    }
+    return out;
+  }
+  function beamLine(s, a, b, color, width) {
+    s.beams.push({ x: a.x, y: a.y, toX: b.x, toY: b.y, color, width, ttl: 0.17 });
+  }
+  function autoWeapons(s, dt) {
+    const k = s.skills,
+      v = s.evolved,
+      p = s.player;
+    for (const b of s.beams) b.ttl -= dt;
+    s.beams = s.beams.filter((b) => b.ttl > 0);
+    s.chainTime -= dt;
+    if (k.heal && (s.healTime -= dt) <= 0) {
+      s.healTime = 22 - 5 * (k.heal - 1);
+      if (s.hp < s.maxHp) {
+        s.hp++;
+        impact(s, 'bonus', p.x, p.y, '#b5ffb5', '维修 +1');
+      }
+    }
+    const target = closest(s, p);
+    if (!target) return;
+    if (k.rocket && (s.rocketTime -= dt) <= 0) {
+      s.rocketTime = 3.1 - 0.55 * k.rocket;
+      for (let i = 0; i < (v.swarm ? 4 : 1); i++) {
+        const a = angleTo(p, target) + (v.swarm ? (i - 1.5) * 0.65 : 0);
+        s.shots.push({
+          x: p.x,
+          y: p.y,
+          vx: 190 * Math.cos(a),
+          vy: 190 * Math.sin(a),
+          own: true,
+          rocket: true,
+          age: 0,
+          damage: 3 + k.rocket,
+        });
+      }
+      tankSound('enemy');
+    }
+    if (k.laser && (s.laserTime -= dt) <= 0) {
+      s.laserTime = (4 - 0.6 * k.laser) * (v.ray ? 0.5 : 1);
+      const a = angleTo(p, target);
+      beamLine(
+        s,
+        p,
+        { x: p.x + 600 * Math.cos(a), y: p.y + 600 * Math.sin(a) },
+        v.ray ? '#a85ae6' : '#0a97a9',
+        v.ray ? 11 : 6,
+      );
+      for (const e of [...s.enemies]) {
+        const diff = angleTo(p, e) - a;
+        if (Math.cos(diff) > 0 && Math.abs(Math.sin(diff)) * distance(e, p) < (e === s.boss ? 34 : 18))
+          hitEnemy(s, e, (2 + k.laser) * (v.ray ? 2 : 1), true);
+      }
+      tankSound('laser');
+    }
+    if (v.aura && (s.auraTime -= dt) <= 0) {
+      s.auraTime = 0.45;
+      for (const e of [...s.enemies]) if (distance(p, e) < 69) hitEnemy(s, e, 2, true);
+    }
+  }
+  function explodeAmmo(s, b, target) {
+    const k = s.skills;
+    if (k.blast || b.rocket) {
+      impact(s, 'strike', b.x, b.y, '#ffa434');
+      for (const e of [...s.enemies])
+        if (distance(e, b) < 51 + k.blast * 6) {
+          if (s.evolved.storm) e.frozen = 1.2;
+          if (e !== target) hitEnemy(s, e, k.blast || 1, true);
+        }
+    }
+    if (k.chain && s.chainTime <= 0) {
+      const other = closest(s, b, target);
+      if (other && distance(other, b) < 145) {
+        s.chainTime = 0.35;
+        beamLine(s, b, other, '#3856db', 4);
+        hitEnemy(s, other, k.chain, true);
+      }
+    }
+  }
+
+  // One active encounter at a time. The clock follows simulation time only.
+  const bosses = [
+    { time: 60, name: '钢铁巨兽', moves: ['三联炮', '冲撞'], hp: 48, tint: '#ffad42' },
+    { time: 180, name: '导弹统领', moves: ['追踪弹', '弹雨'], hp: 112, tint: '#fb6661' },
+    { time: 300, name: '雷霆战车', moves: ['扫射激光', '电网'], hp: 194, tint: '#55d9ff' },
+    { time: 480, name: '战争堡垒', moves: ['交叉火力', '召唤援军'], hp: 305, tint: '#bfa2ff' },
+    { time: 600, name: '末日巨炮', moves: ['环形弹幕', '地毯轰炸'], hp: 435, tint: '#ff6d9c' },
+  ];
+  function nextBoss(s) {
+    const cycle = Math.floor(s.bossCount / 5),
+      id = s.bossCount % 5,
+      def = bosses[id];
+    return { ...def, id, cycle, due: Math.max(def.time + cycle * 600, s.rest) };
+  }
+  function spawnBoss(s, d) {
+    const candidates = [
+      { x: 180, y: 49 },
+      { x: 180, y: 383 },
+      { x: 51, y: 216 },
+      { x: 309, y: 216 },
+    ];
+    const weight = (p) =>
+      distance(p, s.player) - s.enemies.filter((e) => distance(e, p) < 57).length * 80;
+    const spot = candidates.sort((a, b) => weight(b) - weight(a))[0];
+    const hp = Math.ceil(d.hp * (1.36 + d.cycle * 0.46) + d.cycle * 400);
+    const e = {
+      ...unit(0, 'boss'),
+      ...d,
+      ...spot,
+      max: hp,
+      hp,
+      serial: ++s.serial,
+      action: 0,
+      cool: 0.8,
+      aim: angleTo(spot, s.player),
+      heading: angleTo(spot, s.player),
+      angry: false,
+    };
+    s.boss = e;
+    s.enemies.push(e);
+    s.entry = [];
+    s.guard = Math.max(s.guard, 1.5);
+    crush(s, e);
+    impact(s, 'entry', e.x, e.y, d.tint);
+    tankSound('alarm');
+  }
+  function crush(s, e) {
+    for (const t of [-1, 0, 1])
+      for (const u of [-1, 0, 1]) {
+        const i = at(e.x + t * 21, e.y + u * 21);
+        if (blocked(s.map[i])) {
+          s.map[i] = '.';
+          const p = centre(i);
+          impact(s, 'debris', p.x, p.y, '#cd8840');
+        }
+      }
+  }
+  function beatBoss(s, e) {
+    s.boss = null;
+    s.summon = 0;
+    s.bossCount++;
+    s.rest = s.time + 10;
+    s.shots = s.shots.filter((b) => b.own);
+    s.hazards = [];
+    s.clearFire = true;
+    s.guard = Math.max(s.guard, 3);
+    s.healed = Math.min(s.maxHp - s.hp, 2);
+    s.hp += s.healed;
+    s.score += 1000 + s.bossCount * 500;
+    s.kills++;
+    s.reward = e.name;
+    s.respawn = 3;
+    s.shake = 0.25;
+    s.celebrate = 0.72;
+    impact(s, 'bonus', e.x, e.y, '#fff3af', e.name + ' 击破');
+    for (let j = 0; j < 5; j++) impact(s, 'blast', e.x + rand(48) - 24, e.y + rand(48) - 24, e.tint);
+    tankSound('victory');
+  }
+  function bossRound(s, e, a, speed, homing = 0) {
+    if (s.shots.length >= 110) return;
+    const dx = Math.cos(a),
+      dy = Math.sin(a);
+    s.shots.push({
+      own: false,
+      x: e.x + dx * 23,
+      y: e.y + dy * 23,
+      vx: dx * speed,
+      vy: dy * speed,
+      age: 0,
+      homing,
+      boss: true,
+    });
+  }
+  function warning(s, x, y, r, life, kind = 'bomb') {
+    s.hazards.push({ x: clamp(x, 14, 346), y: clamp(y, 14, 418), r, life, ttl: life, kind });
+  }
+  function bossAI(s, e, dt) {
+    const p = s.player;
+    e.angry = e.hp <= e.max / 2;
+    const speed = (e.angry ? 1.23 : 1) + Math.min(0.4, e.cycle * 0.09);
+    const move = (a, step) => {
+      e.heading = a;
+      e.x = clamp(e.x + step * Math.cos(a), 33, W - 33);
+      e.y = clamp(e.y + step * Math.sin(a), 33, 399);
+      e.roll += step;
+      crush(s, e);
+    };
+    if (e.charge > 0) {
+      e.charge -= dt;
+      move(e.aim, dt * 285);
+      if (!e.contact && distance(e, p) < 39) {
+        hitPlayer(s);
+        e.contact = true;
+      }
+      return;
+    }
+    if (e.beam > 0) {
+      e.beam -= dt;
+      e.aim = e.base - 0.52 + 1.04 * (1 - e.beam / 1.32);
+      const a = angleTo(e, p) - e.aim;
+      if (!e.contact && Math.cos(a) > 0 && Math.abs(Math.sin(a)) * distance(e, p) < 15) {
+        hitPlayer(s);
+        e.contact = true;
+      }
+      return;
+    }
+    if (e.wind > 0) {
+      e.wind -= dt;
+      if (e.wind > 0) return;
+      const alt = e.action % 2 === 1,
+        extra = e.angry ? 1 : 0;
+      const fan = (n, gap, v, dir = e.aim, home = 0) => {
+        for (let j = 0; j < n; j++) bossRound(s, e, dir + gap * (j - (n - 1) / 2), v, home);
+      };
+      if (e.id === 0) {
+        if (alt) e.charge = 0.69;
+        else fan(3 + 2 * extra, 0.27, 147);
+      } else if (e.id === 1) {
+        if (!alt) fan(3 + 2 * extra, 0.56, 105, e.aim, 1.38);
+      } else if (e.id === 2) {
+        if (!alt) {
+          e.beam = 1.32;
+          e.base = e.aim;
+          e.aim -= 0.52;
+        }
+      } else if (e.id === 3) {
+        if (alt) {
+          s.summon = 2 + extra;
+          s.respawn = 0;
+        }
+        for (let j = 0; j < 4; j++) fan(2 + extra, 0.23, 133, e.aim + (j * PI) / 2);
+      } else if (!alt) {
+        const n = 16 + extra * 6;
+        fan(n, tau / n, 112);
+        fan(5, 0.19, 165);
+      }
+      e.recoil = 0.1;
+      e.action++;
+      e.cool = (e.action === 1 ? 1.15 : 1.85) / speed;
+      tankSound('enemy');
+      return;
+    }
+    e.aim = angleTo(e, p);
+    const dist = distance(e, p);
+    if (dist > 139) move(e.aim, dt * 37 * speed);
+    else if (dist < 75) move(e.aim + PI, dt * 48);
+    else move(e.aim + (PI / 2) * Math.sign(Math.cos(s.time * 0.57)), dt * 20);
+    if ((e.cool -= dt) > 0) return;
+    const alt = e.action % 2 === 1;
+    e.contact = false;
+    e.wind = alt ? 1.32 : 1.02;
+    tankSound('warn');
+    if (alt) {
+      if (e.id === 1 || e.id === 4) {
+        const n = e.id === 1 ? 4 : 7;
+        warning(s, p.x, p.y, 37, e.wind);
+        for (let j = 1; j < n; j++) {
+          const a = (tau * j) / (n - 1) + s.time;
+          warning(s, p.x + Math.cos(a) * 103, p.y + Math.sin(a) * 103, 31, e.wind + j * 0.13);
+        }
+      }
+      if (e.id === 2) for (let j = -3; j <= 3; j++) warning(s, p.x + j * 46, p.y, 24, e.wind, 'grid');
+    }
+  }
+  function runHazards(s, dt) {
+    for (const h of s.hazards) {
+      h.ttl -= dt;
+      if (h.ttl <= 0) {
+        impact(s, h.kind === 'grid' ? 'strike' : 'blast', h.x, h.y, '#ff9266');
+        tankSound('boom');
+        if (distance(h, s.player) < h.r + 5) hitPlayer(s);
+      }
+    }
+    s.hazards = s.hazards.filter((h) => h.ttl > 0);
+  }
+  function drawWarnings(c, s) {
+    for (const h of s.hazards) {
+      const col = h.kind === 'grid' ? '#156da0' : '#ab2840';
+      disc(c, h.x, h.y, h.r, col + '44');
+      ring(c, h.x, h.y, h.r, col, 2);
+      ring(c, h.x, h.y, (h.r * h.ttl) / h.life, '#ffedd1', 2);
+      stroke(c, h.x - 7, h.y, h.x + 7, h.y, col, 2);
+      stroke(c, h.x, h.y - 7, h.x, h.y + 7, col, 2);
+    }
+    const e = s.boss;
+    if (!e || !(e.wind > 0 || e.beam > 0)) return;
+    c.save();
+    c.translate(e.x, e.y);
+    c.rotate(e.aim);
+    if (e.beam > 0) {
+      stroke(c, 20, 0, 610, 0, '#16559299', 20);
+      stroke(c, 20, 0, 610, 0, '#58eaff', 10);
+      stroke(c, 20, 0, 610, 0, 'white', 4);
+    } else if (e.wind > 0) {
+      const alt = e.action % 2 === 1;
+      c.setLineDash([7, 4]);
+      if (e.id === 0 && alt) {
+        rect(c, 0, -30, 203, 60, '#f7353740');
+        for (const v of [-30, 30]) stroke(c, 0, v, 203, v, '#be2336', 2);
+      } else if (!alt || e.id === 3) {
+        const a = e.id === 2 ? 0.52 : 0.27;
+        for (const r of [-a, 0, a])
+          stroke(c, 0, 0, 490 * Math.cos(r), 490 * Math.sin(r), '#bf2345b3', 2);
+      }
+    }
+    c.restore();
+  }
+  function drawCommander(c, e, s) {
+    const dark = '#192435',
+      t = e.angry ? '#ff5d44' : e.tint;
+    c.save();
+    c.translate(e.x, e.y);
+    disc(c, 2, 5, 33, '#271c3c55');
+    c.rotate(e.heading + PI / 2);
+    for (const d of [-1, 1]) {
+      const x = d * 22;
+      rect(c, x - 8, -27, 16, 55, dark);
+      rect(c, x - 6, -25, 12, 50, '#536073');
+      for (let i = 0; i < 8; i++)
+        rect(c, x - 6, -24 + i * 6 + (Math.floor(e.roll * 0.35) % 4), 12, 3, '#233348');
+      rect(c, x - 5, -26, 10, 5, t);
+      rect(c, x - 4, 22, 8, 4, '#ff663b');
+    }
+    poly(c, dark, -20, -19, -13, -28, 13, -28, 20, -19, 20, 22, 12, 27, -12, 27, -20, 22);
+    poly(c, t, -18, -17, -12, -25, 12, -25, 18, -17, 18, 19, 11, 23, -11, 23, -18, 19);
+    rect(c, -12, -21, 24, 42, '#663645');
+    rect(c, -8, 16, 16, 4, '#fff2c5');
+    c.rotate(e.aim - e.heading);
+    const barrels = [[0], [-13, 13], [0], [-16, 0, 16], [-8, 8]][e.id];
+    for (const x of barrels) {
+      const y = -35 + e.recoil * 47;
+      rect(c, x - 6, y, 12, 30, dark);
+      rect(c, x - 4, y + 2, 8, 23, '#8796a6');
+      rect(c, x - 4, y + 3, 8, 5, t);
+      if (e.wind > 0) disc(c, x, y, 4 + 2 * Math.cos(19 * s.time), '#fff6a3');
+    }
+    disc(c, 0, 0, 19, dark);
+    disc(c, 0, -1, 16, t);
+    disc(c, 0, 0, 13, '#3b3048');
+    if (e.id === 1) for (let j = -1; j <= 1; j++) disc(c, j * 7, 0, 3, '#ffab64');
+    else if (e.id === 2) poly(c, '#7ee6ff', 4, -11, -7, 2, 0, 2, -3, 11, 8, -3, 2, -3);
+    else {
+      poly(c, '#ffe28a', -10, -6, -4, -1, 0, -8, 4, -1, 10, -6, 7, 5, -7, 5);
+      rect(c, -6, 7, 12, 2, '#fff4b3');
+    }
+    if (e.hit > 0) disc(c, 0, 0, 29, '#fff7dc72');
+    c.restore();
+    if (e.wind > 0) ring(c, e.x, e.y, 35, '#ffde6d', 3, -PI / 2, -PI / 2 + tau * (1 - e.wind / 1.32));
+  }
+  function campaignHud(s, text) {
+    const d = nextBoss(s),
+      e = s.boss,
+      remaining = Math.ceil(d.due - s.time);
+    text('.ga-rank', 'LV ' + s.rank);
+    const xp = Math.min(100, Math.floor((s.xp / needed(s)) * 100));
+    const fill = $('.ga-exp i');
+    if (fill.style.width !== xp + '%') fill.style.width = xp + '%';
+    const stage = e ? 'BOSS ' + e.name + (e.angry ? ' · 狂暴' : '') : 'BOSS ' + d.name;
+    const msg = e
+      ? (e.wind > 0 || e.charge > 0 || e.beam > 0
+          ? e.moves[(e.action - (e.charge > 0 || e.beam > 0 ? 1 : 0)) % 2] + '  '
+          : '') +
+        Math.ceil((e.hp / e.max) * 100) +
+        '%'
+      : (remaining <= 5 ? '即将出击 ' : '') + clockText(Math.max(0, remaining));
+    text('.ga-next', stage);
+    text('.ga-eta', msg);
+    const bar = $('.ga-target');
+    bar.classList.toggle('engaged', !!e);
+    bar.classList.toggle('alert', !e && remaining <= 5);
+    const width = e ? Math.ceil((e.hp / e.max) * 100) + '%' : '0%';
+    if (bar.style.getPropertyValue('--hp') !== width) bar.style.setProperty('--hp', width);
+  }
+
   function shoot(s, a, own) {
-    const speed = own ? 380 : Math.min(200, 113 + s.level * 7);
-    for (const offset of own && s.buff.spread > 0 ? [-0.2, 0, 0.2] : [0]) {
-      const dx = Math.cos(a.aim + offset),
-        dy = Math.sin(a.aim + offset);
-      s.shots.push({ x: a.x + 10 * dx, y: a.y + 10 * dy, vx: dx * speed, vy: dy * speed, own, age: 0 });
+    const k = s.skills,
+      sniper = a.kind === 'sniper';
+    const speed = own ? 380 * (1 + 0.2 * k.range) : sniper ? 260 : Math.min(189, 100 + s.level * 6);
+    const extra = own ? k.multi + (s.buff.spread > 0 ? 1 : 0) + (s.evolved.hail ? 1 : 0) : 0;
+    for (let j = -extra; j <= extra; j++) {
+      const dx = Math.cos(a.aim + j * 0.17),
+        dy = Math.sin(a.aim + j * 0.17);
+      const crit = own && Math.random() < k.crit * 0.12;
+      s.shots.push({
+        x: a.x + 10 * dx,
+        y: a.y + 10 * dy,
+        vx: dx * speed,
+        vy: dy * speed,
+        own,
+        age: 0,
+        damage: own ? (1 + 0.35 * k.power) * (crit ? 2 : 1) : 1,
+        crit,
+        pass: own ? k.pierce : 0,
+        ricochet: own ? k.bounce * (s.evolved.hail ? 2 : 1) : 0,
+      });
     }
     a.recoil = 0.1;
     tankSound(own ? 'gun' : 'enemy');
   }
+  function fly(s, b, dt) {
+    b.age += dt;
+    if (b.rocket || b.homing > b.age) {
+      const target = b.own ? closest(s, b) : s.player;
+      if (!target) return false;
+      const angle = Math.atan2(b.vy, b.vx),
+        diff = angleTo(b, target) - angle,
+        turn = (b.rocket ? 7 : 1.07) * dt;
+      const a = angle + clamp(Math.atan2(Math.sin(diff), Math.cos(diff)), -turn, turn);
+      const speed = Math.hypot(b.vx, b.vy);
+      b.vx = speed * Math.cos(a);
+      b.vy = speed * Math.sin(a);
+    }
+    const ox = b.x,
+      oy = b.y;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    if (b.age > 4) return false;
+    const offX = b.x < 0 || b.x >= W,
+      offY = b.y < 0 || b.y >= ARENA_H;
+    const i = at(b.x, b.y),
+      tile = offX || offY ? '#' : s.map[i];
+    if (tile === '#' && b.ricochet > 0) {
+      const x = offX || Math.floor(ox / TILE) !== Math.floor(b.x / TILE);
+      if (x) b.vx = -b.vx;
+      if (offY || !x) b.vy = -b.vy;
+      b.x = ox;
+      b.y = oy;
+      b.ricochet--;
+      impact(s, 'strike', ox, oy, '#fff1af');
+      return true;
+    }
+    if (offX || offY) return false;
+    if (blocked(tile) && !b.rocket) {
+      if (tile === 'o') detonate(s, i, b.own);
+      else if (tile === 'b') {
+        s.map[i] = '.';
+        impact(s, 'debris', b.x, b.y, '#bc603c');
+        tankSound('brick');
+      } else {
+        impact(s, 'strike', b.x, b.y, '#fff1af');
+        tankSound('steel');
+      }
+      return false;
+    }
+    if (b.own) {
+      const e = s.enemies.find(
+        (unit) => distance(b, unit) < (unit === s.boss ? 31 : 16) && !b.hit?.includes(unit.serial),
+      );
+      if (e) {
+        const k = s.skills;
+        if (k.ice) e.chill = 1.5;
+        if (k.fire) {
+          e.burn = 2;
+          e.tick = e.tick || 0.45;
+        }
+        if (b.crit) impact(s, 'strike', b.x, b.y, '#ffc343', '暴击');
+        hitEnemy(s, e, b.damage, true);
+        explodeAmmo(s, b, e);
+        if (b.pass > 0) {
+          (b.hit ??= []).push(e.serial);
+          b.pass--;
+          return true;
+        }
+        return false;
+      }
+    } else {
+      if (s.skills.orbit && s.orbs.some((p) => distance(p, b) < 11)) {
+        impact(s, 'block', b.x, b.y, '#69ecff');
+        return false;
+      }
+      if (distance(b, s.player) < 14) {
+        hitPlayer(s);
+        return false;
+      }
+    }
+    return true;
+  }
+  function tickEnemy(s, e, dt) {
+    if (e.hp <= 0) return;
+    if (e.burn > 0) {
+      e.burn -= dt;
+      e.tick -= dt;
+      if (e.tick <= 0) {
+        e.tick = 0.5;
+        hitEnemy(s, e, 0.35 * s.skills.fire, true);
+        if (e.hp <= 0) return;
+      }
+    }
+    if (e.frozen > 0) {
+      e.frozen -= dt;
+      if (e !== s.boss) return;
+      dt *= 0.75;
+    }
+    if (e.chill > 0) {
+      e.chill -= dt;
+      dt *= 1 - (e === s.boss ? 0.08 : 0.23) * s.skills.ice;
+    }
+    if (e === s.boss) {
+      bossAI(s, e, dt);
+      return;
+    }
+    if (e.kind === 'mine') {
+      if (e.fuse > 0) {
+        e.fuse -= dt;
+        if (e.fuse <= 0) {
+          if (distance(s.player, e) < 61) hitPlayer(s);
+          hitEnemy(s, e, e.hp, false);
+        }
+        return;
+      }
+      if (distance(e, s.player) < 55) {
+        e.fuse = 0.95;
+        tankSound('warn');
+        return;
+      }
+    }
+    if (e.kind === 'medic' && (e.repair -= dt) <= 0) {
+      e.repair = 3;
+      for (const a of s.enemies)
+        if (a !== e && a.hp < a.max && distance(e, a) < 105) {
+          a.hp = Math.min(a.max, a.hp + 1);
+          beamLine(s, e, a, '#3b9961', 5);
+        }
+    }
+    advanceEnemy(s, e, dt);
+  }
+  function tankStep(s, dt) {
+    s.level = 1 + Math.floor(s.time / 40);
+    s.streak = Math.max(0, s.streak - dt);
+    s.trailTime -= dt;
+    if (!s.streak) s.combo = 0;
+    for (const k in s.buff) s.buff[k] = Math.max(0, s.buff[k] - dt);
+    for (const k of ['hurt', 'shake', 'hitMark']) s[k] = Math.max(0, s[k] - dt);
+    for (const list of [s.treads, s.fx, s.pickups]) for (const item of list) item.ttl -= dt;
+    s.treads = s.treads.filter((a) => a.ttl > 0);
+    s.fx = s.fx.filter((a) => a.ttl > 0);
+    for (const a of [s.player, ...s.enemies]) {
+      a.hit = Math.max(0, a.hit - dt);
+      a.recoil = Math.max(0, a.recoil - dt);
+    }
+    if (!s.boss) {
+      const d = nextBoss(s);
+      if (s.time + 1e-6 >= d.due) spawnBoss(s, d);
+      else if (d.due - s.time <= 5 && s.warned !== s.bossCount) {
+        s.warned = s.bossCount;
+        tankSound('alarm');
+      }
+    }
+    movePlayer(s, dt);
+    s.orbs = satellites(s);
+    collect(s);
+    if ((s.supply -= dt) <= 0) {
+      supply(s);
+      s.supply = 9 + rand(3) - 2 * s.skills.supply;
+    }
+    const frozen = s.buff.frost > 0;
+    reinforce(s, dt);
+    autoWeapons(s, dt);
+    if (!frozen) {
+      runHazards(s, dt);
+      for (const e of [...s.enemies]) if (mode === 'play') tickEnemy(s, e, dt);
+    }
+    s.shots = s.shots.filter(
+      (b) => mode === 'play' && !(s.clearFire && !b.own) && ((frozen && !b.own) || fly(s, b, dt)),
+    );
+    if (s.clearFire) {
+      s.shots = s.shots.filter((b) => b.own);
+      s.clearFire = false;
+    }
+    if (s.celebrate > 0) s.celebrate -= dt;
+    if (mode === 'play' && (s.reward ? s.celebrate <= 0 : s.xp >= needed(s))) offer(s);
+  }
+  function drawExtras(c, s) {
+    if (s.evolved.aura) ring(c, s.player.x, s.player.y, 62, '#ee6e31af', 5);
+    for (const p of s.orbs || []) {
+      disc(c, p.x, p.y, 8, '#163648');
+      disc(c, p.x, p.y, 6, '#83edff');
+      spark(c, p.x, p.y, 4);
+    }
+    for (const b of s.beams) {
+      stroke(c, b.x, b.y, b.toX, b.toY, b.color, b.width);
+      stroke(c, b.x, b.y, b.toX, b.toY, '#fffbdc', 2);
+    }
+  }
+
   function findRoute(s, e) {
     const from = at(e.x, e.y),
       to = at(s.player.x, s.player.y);
@@ -5039,24 +6115,28 @@ dialog.ga-play {
     const player = s.player,
       dist = distance(e, player);
     const hidden = s.map[at(player.x, player.y)] === 'g' && dist > 108;
-    const visible = !hidden && dist < 285 && clearLine(s, e, player);
+    const visible =
+      e.kind !== 'mine' &&
+      !hidden &&
+      dist < (e.kind === 'sniper' ? 410 : 268) &&
+      clearLine(s, e, player);
     e.cool -= dt;
     e.plan -= dt;
     if (e.wind > 0) {
       e.wind -= dt;
       if (e.wind <= 0) {
         shoot(s, e, false);
-        e.cool = Math.max(1.1, 2.65 - s.level * 0.11) + rand(0.85);
+        e.cool = Math.max(1.5, 3.2 - s.level * 0.12) + rand(0.85);
       }
       return;
     }
     if (visible) {
       e.aim = angleTo(e, player);
       if (e.cool <= 0) {
-        e.wind = e.kind === 'heavy' ? 0.61 : 0.44;
+        e.wind = e.kind === 'sniper' ? 1.1 : e.kind === 'heavy' ? 0.71 : 0.54;
         return;
       }
-      if (dist < (e.kind === 'scout' ? 72 : 135)) return;
+      if (dist < (e.kind === 'sniper' ? 305 : e.kind === 'scout' ? 72 : 135)) return;
     }
     if (e.plan <= 0) {
       e.path = findRoute(s, e);
@@ -5068,7 +6148,9 @@ dialog.ga-play {
     const goal = e.path[0] || player;
     const angle = angleTo(e, goal);
     const step =
-      (e.kind === 'heavy' ? 28 : e.kind === 'scout' ? 56 : 42) * (1 + Math.min(9, s.level) * 0.04) * dt;
+      (e.kind === 'mine' ? 70 : e.kind === 'heavy' ? 27 : e.kind === 'scout' ? 49 : 37) *
+      (1 + Math.min(9, s.level) * 0.04) *
+      dt;
     const travel = translateTank(s, e, Math.cos(angle) * step, Math.sin(angle) * step);
     if (!visible) e.aim = e.heading;
     if (travel < step * 0.08) {
@@ -5083,7 +6165,9 @@ dialog.ga-play {
     } else e.wait = 0;
   }
   function reinforce(s, dt) {
-    const cap = Math.min(7, 3 + Math.floor((s.level - 1) / 2));
+    const cap = s.boss
+      ? 3 + Math.min(2, s.boss.id) + Math.min(3, s.summon)
+      : Math.min(7, 3 + Math.floor((s.level - 1) / 2));
     s.respawn -= dt;
     if (s.enemies.length + s.entry.length < cap && s.respawn <= 0) {
       const candidates = [];
@@ -5102,7 +6186,7 @@ dialog.ga-play {
       if (candidates.length) {
         const i = candidates[Math.floor(rand(candidates.length))];
         s.entry.push({ ...centre(i), i, ttl: 1.25 });
-        s.respawn = Math.max(0.55, 1.25 - s.level * 0.07);
+        s.respawn = s.summon ? 0.35 : Math.max(0.7, 1.55 - s.level * 0.075);
       }
     }
     for (const a of s.entry) {
@@ -5110,7 +6194,22 @@ dialog.ga-play {
       if (a.ttl > 0) continue;
       if (distance(a, s.player) < 128 || s.enemies.some((e) => distance(a, e) < 34)) continue;
       const n = ++s.serial;
-      const e = unit(a.i, n % 4 === 0 ? 'heavy' : n % 3 === 0 ? 'scout' : 'standard');
+      const kind =
+        s.time > 105 && n % 9 === 0
+          ? 'medic'
+          : s.time > 42 && n % 7 === 0
+            ? 'sniper'
+            : s.time > 18 && n % 5 === 0
+              ? 'mine'
+              : n % 4 === 0
+                ? 'heavy'
+                : n % 3 === 0
+                  ? 'scout'
+                  : 'standard';
+      const e = unit(a.i, kind);
+      e.repair = 1.5;
+      if (s.summon) s.summon--;
+      e.hp = e.max += Math.min(12, Math.floor(s.time / 100));
       e.serial = n;
       e.aim = e.heading = angleTo(e, s.player);
       s.enemies.push(e);
@@ -5136,7 +6235,7 @@ dialog.ga-play {
   }
   function hitEnemy(s, e, n, credit) {
     if (e.hp <= 0) return;
-    e.hp -= n;
+    e.hp -= n * (credit && e === s.boss ? 1 + 0.3 * s.skills.focus : 1);
     e.hit = 0.115;
     if (credit) s.hitMark = 0.14;
     if (e.hp > 0) {
@@ -5146,12 +6245,21 @@ dialog.ga-play {
     }
     s.enemies.splice(s.enemies.indexOf(e), 1);
     if (e === s.lock) s.lock = null;
+    if (e === s.boss) {
+      beatBoss(s, e);
+      return;
+    }
     let label = '';
     if (credit) {
       s.kills++;
+      s.xp += e.kind === 'heavy' ? 2 : 1;
+      if (s.skills.drain && ++s.regen >= 12) {
+        s.regen = 0;
+        s.hp = Math.min(s.maxHp, s.hp + 1);
+      }
       s.combo = s.streak > 0 ? Math.min(5, s.combo + 1) : 1;
       s.streak = 3.6;
-      const pts = (e.max === 3 ? 200 : e.max === 2 ? 130 : 100) + 25 * (s.combo - 1);
+      const pts = (e.kind === 'heavy' ? 200 : e.kind === 'scout' ? 100 : 130) + 25 * (s.combo - 1);
       s.score += pts;
       label = '+' + pts;
       if (s.kills % 2 === 0) supply(s, e);
@@ -5167,74 +6275,26 @@ dialog.ga-play {
       return;
     }
     s.hp--;
-    s.guard = 1.8;
+    s.guard = 2.15 + s.skills.barrier * 0.45;
     s.player.hit = 0.18;
     s.hurt = 0.38;
     s.combo = 0;
     s.streak = 0;
     impact(s, 'hurt', s.player.x, s.player.y, '#ff6554', '−1');
     tankSound('hurt');
+    if (s.hp === 0 && s.skills.revive && !s.revived) {
+      s.revived = true;
+      s.hp = s.maxHp;
+      s.guard = 4;
+      impact(s, 'bonus', s.player.x, s.player.y, '#82efde', '复活');
+      tankSound('victory');
+    }
     if (s.hp === 0) {
       impact(s, 'blast', s.player.x, s.player.y, '#ff7037');
       finish(false);
     }
   }
-  function fly(s, b, dt) {
-    b.age += dt;
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-    if (b.x < 0 || b.x >= W || b.y < 0 || b.y >= ARENA_H || b.age > 6) return false;
-    const k = at(b.x, b.y),
-      t = s.map[k];
-    if (blocked(t)) {
-      if (t === 'o') detonate(s, k, b.own);
-      else if (t === 'b') {
-        s.map[k] = '.';
-        impact(s, 'debris', b.x, b.y, '#bc603c');
-        tankSound('brick');
-      } else {
-        impact(s, 'strike', b.x, b.y, '#fff1af');
-        tankSound('steel');
-      }
-      return false;
-    }
-    if (b.own) {
-      const e = s.enemies.find((unit) => distance(b, unit) < 16);
-      if (e) {
-        hitEnemy(s, e, 1, true);
-        return false;
-      }
-    } else if (distance(b, s.player) < 14) {
-      hitPlayer(s);
-      return false;
-    }
-    return true;
-  }
-  function tankStep(s, dt) {
-    s.level = 1 + Math.floor(s.kills / 6 + s.time / 65);
-    s.streak = Math.max(0, s.streak - dt);
-    s.trailTime -= dt;
-    if (!s.streak) s.combo = 0;
-    for (const k in s.buff) s.buff[k] = Math.max(0, s.buff[k] - dt);
-    for (const k of ['hurt', 'shake', 'hitMark']) s[k] = Math.max(0, s[k] - dt);
-    for (const list of [s.treads, s.fx, s.pickups]) for (const item of list) item.ttl -= dt;
-    s.treads = s.treads.filter((a) => a.ttl > 0);
-    s.fx = s.fx.filter((a) => a.ttl > 0);
-    for (const a of [s.player, ...s.enemies]) {
-      a.hit = Math.max(0, a.hit - dt);
-      a.recoil = Math.max(0, a.recoil - dt);
-    }
-    movePlayer(s, dt);
-    collect(s);
-    if ((s.supply -= dt) <= 0) {
-      supply(s);
-      s.supply = 9 + rand(3);
-    }
-    const frozen = s.buff.frost > 0;
-    reinforce(s, dt);
-    if (!frozen) for (const e of s.enemies) advanceEnemy(s, e, dt);
-    s.shots = s.shots.filter((b) => mode === 'play' && ((frozen && !b.own) || fly(s, b, dt)));
-  }
+
   function impact(s, type, x, y, color, text = '') {
     const ttl = {
       strike: 0.16,
@@ -5313,6 +6373,22 @@ dialog.ga-play {
       src.stop(time + length + 0.004);
     }
     switch (event) {
+      case 'level':
+        layer('triangle', 430, 1100, 0.32, 0.15);
+        break;
+      case 'alarm':
+        for (let j = 0; j < 3; j++) layer('sawtooth', 230, 460, 0.22, 0.045, j * 0.28);
+        break;
+      case 'warn':
+        layer('sine', 380, 820, 0.27, 0.06);
+        break;
+      case 'victory':
+        for (let j = 0; j < 4; j++)
+          layer('triangle', [392, 494, 587, 784][j], [392, 494, 587, 784][j], 0.42, 0.17, j * 0.11);
+        break;
+      case 'laser':
+        layer('sawtooth', 1280, 260, 0.18, 0.044);
+        break;
       case 'gun':
         layer('triangle', 245, 50, 0.145, 0.14);
         layer('noise', 5200, 750, 0.086, 0.12);
@@ -5457,14 +6533,25 @@ dialog.ga-play {
     c.restore();
   }
   function drawUnit(c, a, s) {
+    if (a === s.boss) {
+      drawCommander(c, a, s);
+      return;
+    }
     const player = a === s.player,
       heavy = a.kind === 'heavy',
       scout = a.kind === 'scout';
+    const tint = { mine: '#ff9b29', sniper: '#89bfff', medic: '#c8fa76' }[a.kind];
     const ink = '#172d38',
       base = player ? '#137d69' : heavy ? '#834166' : '#b23532',
-      light = player ? '#83f6ae' : heavy ? '#ffa966' : scout ? '#ff9370' : '#ff6956';
+      light = tint || (player ? '#83f6ae' : heavy ? '#ffa966' : scout ? '#ff9370' : '#ff6956');
     c.save();
     c.translate(a.x, a.y);
+    if (a.fuse > 0) {
+      disc(c, 0, 0, 61, '#ef382b35');
+      ring(c, 0, 0, 61, '#be263c', 2);
+    }
+    if (a.burn > 0) ring(c, 0, 0, 17, '#f46a28', 2);
+    if (a.frozen > 0 || a.chill > 0) ring(c, 0, 0, 17, '#68edff', 2);
     if (a === s.lock || (s.hitMark && player)) {
       for (let n = 0; n < 4; n++)
         ring(
@@ -5508,7 +6595,7 @@ dialog.ga-play {
     c.save();
     c.rotate(a.aim + PI / 2);
     if (a.wind > 0 && !s.buff.frost) {
-      const range = Math.min(148, distance(a, s.player));
+      const range = Math.min(a.kind === 'sniper' ? 410 : 148, distance(a, s.player));
       c.setLineDash([4, 4]);
       stroke(c, 0, -19, 0, -range, '#d33c3999', 2);
       c.setLineDash([]);
@@ -5535,6 +6622,17 @@ dialog.ga-play {
     rect(c, -4, -4, 7, 6, base);
     rect(c, -3, -4, 6, 2, player ? '#fcf1a1' : '#ffe5c3');
     c.restore();
+    if (tint) {
+      disc(c, 0, 0, 8, ink);
+      if (a.kind === 'medic') {
+        rect(c, -2, -6, 4, 12, tint);
+        rect(c, -6, -2, 12, 4, tint);
+      } else if (a.kind === 'mine') spark(c, 0, 0, 8, tint);
+      else {
+        ring(c, 0, 0, 5, tint);
+        disc(c, 0, 0, 2, tint);
+      }
+    }
     if (a.hit > 0) {
       c.globalAlpha = a.hit * 4.6;
       disc(c, 0, 0, 15, 'white');
@@ -5604,15 +6702,18 @@ dialog.ga-play {
       rect(c, v.x - 2, v.y - 9, 4, 10, '#a63532');
       rect(c, v.x - 2, v.y + 4, 4, 4, '#a63532');
     }
+    drawWarnings(c, s);
     for (const a of s.pickups) drawDrop(c, a, s);
     for (const a of s.enemies) drawUnit(c, a, s);
     drawUnit(c, s.player, s);
+    drawExtras(c, s);
     for (const b of s.shots) {
       const color = b.own ? '#106e61' : s.buff.frost ? '#4a9bcf' : '#d22e2f';
       stroke(c, b.x, b.y, b.x - b.vx * 0.045, b.y - b.vy * 0.045, color + '9c', 5);
       disc(c, b.x, b.y, b.own ? 4 : 5.3, b.own ? '#134040' : '#611d30');
       disc(c, b.x, b.y, b.own ? 2.6 : 4, b.own ? '#a2fff4' : '#ff5137');
       if (!b.own) disc(c, b.x, b.y, 2.1, '#fffbb3');
+      if (b.rocket || b.homing) ring(c, b.x, b.y, 6, b.own ? '#fff962' : '#ff7833', 2);
     }
     const labels = [];
     for (const f of s.fx) {
@@ -5693,7 +6794,8 @@ dialog.ga-play {
           : s.arena.name;
     text('.ga-region', message);
     text('.ga-timer', clockText(s.time));
-    text('.ga-danger', '威胁 ' + s.level);
+    text('.ga-danger', '首领击破 ' + s.bossCount);
+    campaignHud(s, text);
     text('.ga-aim-mode', controls.aim != null ? '手动瞄准' : '自动瞄准');
   }
   function initControls() {
@@ -5985,7 +7087,9 @@ dialog.ga-play {
       s.game === 0
         ? '击毁 ' + s.kills + (s.combo > 1 ? ' ×' + s.combo : '')
         : (s.game === 1 ? '星星 ' : '水果 ') + s.collected + '/' + s.target,
-      '♥ '.repeat(s.hp) + '♡ '.repeat((s.game === 0 ? 5 : 3) - s.hp),
+      s.game === 0 && s.maxHp > 5
+        ? '♥ ' + s.hp + ' / ' + s.maxHp
+        : '♥ '.repeat(s.hp) + '♡ '.repeat((s.game === 0 ? 5 : 3) - s.hp),
     ];
     ['.ga-points', '.ga-level', '.ga-health'].forEach((key, i) => {
       if ($(key).textContent !== hud[i]) $(key).textContent = hud[i];
@@ -6038,13 +7142,15 @@ dialog.ga-play {
       paused = next === 'paused',
       ready = next === 'ready',
       playing = next === 'play';
-    $('.ga-shade').hidden = playing;
+    $('.ga-curtain').hidden = next !== 'choose';
+    $('.ga-shade').hidden = playing || next === 'choose';
     $('.ga-guide').hidden = !ready;
     $('.ga-pad').inert = !playing;
     $('.ga-pause').disabled = !(playing || paused);
     $('.ga-pause').style.visibility = playing || paused ? 'visible' : 'hidden';
     $('.ga-pause').innerHTML = icon(playing ? 'pause' : 'play');
     $('.ga-pause').setAttribute('aria-label', playing ? '暂停' : '继续');
+    if (next === 'choose') return;
     if (playing) {
       dialog.focus({ preventScroll: true });
       previous = performance.now();
@@ -6065,9 +7171,25 @@ dialog.ga-play {
       ? g.goal
       : paused
         ? s.game === 0
-          ? '草丛可躲避远处敌车，河面能穿弹。\n蓝盾挡伤，闪电速射，雪花冻结敌车。\n三道线是散射，绿色十字可维修。'
+          ? '首领已击破 ' +
+            s.bossCount +
+            '  ·  LV ' +
+            s.rank +
+            '\n' +
+            (loadout(s) || '击毁敌车获得经验，升级时可选择强化。') +
+            '\n再次点击「大厅」可退出。'
           : g.tip
-        : (s.game === 0 ? '生存 ' + clockText(s.time) + '  ·  击毁 ' + s.kills + ' 辆\n' : '') +
+        : (s.game === 0
+            ? '生存 ' +
+              clockText(s.time) +
+              '  ·  击毁 ' +
+              s.kills +
+              ' 辆\n首领击破 ' +
+              s.bossCount +
+              '  ·  LV ' +
+              s.rank +
+              '\n'
+            : '') +
           '本局 ' +
           s.score +
           ' 分 · 最佳 ' +
@@ -6081,7 +7203,7 @@ dialog.ga-play {
         ? '继续游戏'
         : '再来一局';
     $('.ga-again').hidden = !paused;
-    if (s.game === 0 && paused) $('.ga-sheet p').textContent += '\n再点左上角「大厅」可退出。';
+    $('.ga-sheet').scrollTop = 0;
     $('.ga-start').focus({ preventScroll: true });
   }
   function saveRecord() {
@@ -6158,6 +7280,7 @@ dialog.ga-play {
       muted = true;
       audioLabel();
     }
+    $('.ga-curtain').hidden = true;
     state = null;
   }
   function pause() {
@@ -6237,6 +7360,12 @@ dialog.ga-play {
   });
   window.addEventListener('pagehide', exit);
   dialog.addEventListener('keydown', (e) => {
+    if (mode === 'choose') {
+      if (e.code === 'Space' && e.repeat) e.preventDefault();
+      if (!e.repeat && ['Digit1', 'Digit2', 'Digit3'].includes(e.code))
+        $('.ga-options').children[Number(e.code.slice(-1)) - 1].click();
+      return;
+    }
     if (e.code === 'KeyP' && !e.repeat) {
       if (mode === 'play') pause();
       else if (mode === 'paused') resume();
