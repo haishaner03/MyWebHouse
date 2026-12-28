@@ -4923,7 +4923,7 @@ dialog.ga-play {
       id: 'tank-endless',
       name: '坦克突围',
       tag: '无尽生存',
-      desc: '探索九大区域，释放大招，迎战五大首领。',
+      desc: '迎击装甲军团，突破包围，挑战五大首领。',
       color: '#286657',
       goal: '左手移动，按住开火，拖动瞄准。\n击毁敌车蓄能，满能量点中间释放。',
       tip: '按住开火 · 拖动瞄准 · 满能量点中间',
@@ -5535,8 +5535,15 @@ dialog.ga-play {
       poly(c, color, 9, 0, -5, -6, -2, 0, -5, 6);
       c.restore();
     };
+    const visibleAngles = new Set();
     for (const e of s.enemies)
-      if (e !== s.boss && e !== focus && distance(e, p) < 390) arrow(e, '#ff8060', false);
+      if (e !== s.boss && e !== focus && !onScreen(s, e) && distance(e, p) < 390) {
+        const dir = Math.round((angleTo(p, e) * 8) / PI);
+        if (!visibleAngles.has(dir)) {
+          arrow(e, '#ff8060', false);
+          visibleAngles.add(dir);
+        }
+      }
     if (focus) arrow(focus, '#ffe260', true);
     if (s.boss) arrow(s.boss, '#ff3e62', true);
     const hidden = p.x - x > 270 && p.y - y < 100;
@@ -5580,7 +5587,8 @@ dialog.ga-play {
     c.strokeStyle = '#fffc';
     c.lineWidth = 1;
     c.strokeRect(x / 18, y / 18, W / 18, H / 18);
-    for (const a of s.enemies) if (a !== s.boss) dot(a, '#ff6c5b', 1.65);
+    for (const a of s.enemies)
+      if (a !== s.boss) dot(a, a.platoon ? '#ffb448' : '#ff6c5b', s.enemies.length > 25 ? 0.95 : 1.5);
     if (focus) dot(focus, '#ffd12e', 3);
     if (s.boss) dot(s.boss, '#ff3657', 3.6);
     dot(p, '#85ffc7', 2.6);
@@ -5647,7 +5655,7 @@ dialog.ga-play {
         const a = unit(i, id === 'gold' ? 'scout' : 'heavy');
         a.serial = ++s.serial;
         a.special = id;
-        a.hp = a.max = (id === 'gold' ? 6 : 14) + Math.min(25, s.level * 2);
+        a.hp = a.max = 3 * ((id === 'gold' ? 6 : 14) + Math.min(25, s.level * 2));
         a.cool = 2;
         a.repair = 3;
         a.shieldTime = id === 'elite' ? 1.3 : 0;
@@ -5687,13 +5695,16 @@ dialog.ga-play {
       pickCache(s, a);
       return false;
     });
-    const safe = s.boss || nextBoss(s).due - s.time < 5;
+    const safe = s.boss || s.wave || nextBoss(s).due - s.time < 5 || nextPlatoon(s)[0] - s.time < 5;
     if (safe && s.event?.risk) endEvent(s);
     if (!s.event && s.time >= s.nextEvent && !s.reward) {
       if (!s.deck.length) s.deck = Object.keys(incidents);
       const allowed = s.deck.filter(
         (k) =>
-          (!incidents[k][3] || (!s.boss && nextBoss(s).due - s.time > incidents[k][2] + 5)) &&
+          (!incidents[k][3] ||
+            (!safe &&
+              nextBoss(s).due - s.time > incidents[k][2] + 5 &&
+              nextPlatoon(s)[0] - s.time > incidents[k][2] + 5)) &&
           k !== s.lastEvent,
       );
       if (allowed.length) {
@@ -5936,7 +5947,15 @@ dialog.ga-play {
       s.shots = s.shots.filter((b) => b.own);
       for (const e of [...s.enemies])
         if (distance(e, p) < (k === 0 ? 245 : 325)) {
-          if (k === 0) hitEnemy(s, e, e === s.boss ? Math.max(18, e.max * 0.12) : 12, true);
+          if (k === 0)
+            hitEnemy(
+              s,
+              e,
+              e === s.boss
+                ? Math.max(18, e.max * 0.12)
+                : Math.max(12, armour('standard', s.time) * 1.16),
+              true,
+            );
           else {
             e.disabled = 4;
             e.wind = 0;
@@ -5969,7 +5988,7 @@ dialog.ga-play {
   }
   function specialTick(s, dt) {
     const p = s.player;
-    s.energy = Math.min(100, s.energy + dt * 1.15);
+    s.energy = Math.min(100, s.energy + dt * (s.time < 45 ? 1.7 : 0.85));
     s.pulse = Math.max(0, s.pulse - dt);
     if (s.active <= 0) return;
     s.active = Math.max(0, s.active - dt);
@@ -5986,14 +6005,14 @@ dialog.ga-play {
         age: 0,
         own: true,
         rocket: true,
-        damage: 4,
+        damage: 4 + 0.38 * s.rank,
       });
       tankSound('gun');
     }
     if (s.ult === 4 && s.cd <= 0) {
       s.cd = 0.25;
       for (const e of [...s.enemies])
-        if (distance(e, p) < (e === s.boss ? 62 : 46)) hitEnemy(s, e, 6, true);
+        if (distance(e, p) < (e === s.boss ? 62 : 46)) hitEnemy(s, e, 6 + 0.42 * s.rank, true);
     }
     if (s.ult === 5) {
       for (const a of s.allies) {
@@ -6029,7 +6048,7 @@ dialog.ga-play {
             vy: 355 * Math.sin(a.aim),
             age: 0,
             own: true,
-            damage: 2.5,
+            damage: 2.5 + 0.23 * s.rank,
           });
           tankSound('gun');
         }
@@ -6073,8 +6092,13 @@ dialog.ga-play {
       text('.ga-ult-label', name);
     }
     const status = $('.ga-event');
-    status.hidden = !v;
-    if (v) {
+    const message = waveNotice(s);
+    status.hidden = !v && !message;
+    if (message) {
+      status.classList.add('danger');
+      text('.ga-event b', message.name);
+      text('.ga-event span', message.hint);
+    } else if (v) {
       status.classList.toggle('danger', !!v.risk);
       text('.ga-event b', v.name);
       text('.ga-event span', v.hint + ' · ' + Math.ceil(v.left) + 's');
@@ -6088,7 +6112,7 @@ dialog.ga-play {
     initField(s);
     s.floor = arenaGround(s);
     s.hp = 5;
-    s.guard = 2.4;
+    s.guard = 4;
     initCampaign(s);
     s.bearing = rand(tau);
     s.recent = [];
@@ -6119,6 +6143,7 @@ dialog.ga-play {
     s.trailTime = 0;
     placeDrop(s, START - 2 * COLS, 'rapid');
     placeDrop(s, START + 3 * COLS, 'shield');
+    initArmy(s);
   }
   function placeDrop(s, tile, kind) {
     const pos = centre(tile);
@@ -6131,11 +6156,29 @@ dialog.ga-play {
     const pool = Object.keys(drops);
     const kind = s.hp < 3 && Math.random() < 0.48 ? 'repair' : pool[Math.floor(rand(pool.length))];
     const spot = origin || s.player;
-    const tiles = s.map
-      .map((t, i) => ({ i, r: distance(spot, centre(i)) + rand(origin ? 24 : 175) }))
-      .filter(({ i }) => walkable(s.map[i]) && distance(centre(i), s.player) > (origin ? 0 : 78))
-      .sort((a, b) => a.r - b.r);
-    for (const { i } of tiles) if (placeDrop(s, i, kind)) break;
+    const t = at(spot.x, spot.y);
+    if (origin && placeDrop(s, t, kind)) return;
+    let best = -1,
+      cost = Infinity;
+    const r = origin ? 2 : 6;
+    for (
+      let y = Math.max(0, Math.floor(t / COLS) - r);
+      y <= Math.min(ROWS - 1, Math.floor(t / COLS) + r);
+      y++
+    )
+      for (let x = Math.max(0, (t % COLS) - r); x <= Math.min(COLS - 1, (t % COLS) + r); x++) {
+        const i = y * COLS + x,
+          pos = centre(i),
+          d = distance(spot, pos);
+        if (!walkable(s.map[i]) || (!origin && d < 78) || s.pickups.some((a) => distance(pos, a) < 31))
+          continue;
+        const score = d + rand(origin ? 24 : 175);
+        if (score < cost) {
+          best = i;
+          cost = score;
+        }
+      }
+    if (best >= 0) placeDrop(s, best, kind);
   }
   function collect(s) {
     for (const a of s.pickups) {
@@ -6192,7 +6235,7 @@ dialog.ga-play {
       // A charging commander can cross a unit. Always allow it to move out again.
       return next < (b === s.boss ? 39 : 26) ** 2 && next < (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
     };
-    return !overlap(s.player) && !s.enemies.some(overlap);
+    return !overlap(s.player) && !nearbyEnemy(s, x, y, overlap, s.boss ? 2 : 1);
   }
   function translateTank(s, a, dx, dy) {
     const oldX = a.x,
@@ -6204,6 +6247,108 @@ dialog.ga-play {
     if (travel > 0.001) a.heading = Math.atan2(a.y - oldY, a.x - oldX);
     return travel;
   }
+  // Move the circular hull as one vector. Resolve impact before using the remainder
+  // along the contact tangent, including the rounded corners of individual tiles.
+  function drive(s, p, dx, dy) {
+    const x0 = p.x,
+      y0 = p.y,
+      pace = Math.hypot(dx, dy);
+    if (!pace) return 0;
+    const ux = dx / pace,
+      uy = dy / pace;
+    const free = (x, y) => legal(s, p, x, y);
+    let budget = pace;
+    for (let pass = 0; pass < 3 && budget > 0.001; pass++) {
+      const x = p.x,
+        y = p.y;
+      if (free(x + dx, y + dy)) {
+        p.x += dx;
+        p.y += dy;
+        break;
+      }
+      let lo = 0,
+        hi = 1;
+      for (let k = 0; k < 10; k++) {
+        const mid = (lo + hi) * 0.5;
+        if (free(x + dx * mid, y + dy * mid)) lo = mid;
+        else hi = mid;
+      }
+      p.x = x + dx * lo;
+      p.y = y + dy * lo;
+      budget -= Math.hypot(dx, dy) * lo;
+      let best = -Infinity,
+        nx = 0,
+        ny = 0;
+      const contact = (vx, vy, gap) => {
+        if (gap > 0.015) return;
+        const len = Math.hypot(vx, vy);
+        if (len < 0.0001) return;
+        const inward = -(vx * dx + vy * dy) / len;
+        if (inward > 0 && inward > best) {
+          best = inward;
+          nx = vx / len;
+          ny = vy / len;
+        }
+      };
+      contact(1, 0, p.x - 12);
+      contact(-1, 0, FIELD_W - 12 - p.x);
+      contact(0, 1, p.y - 12);
+      contact(0, -1, ARENA_H - 12 - p.y);
+      const col = Math.floor(p.x / TILE),
+        row = Math.floor(p.y / TILE);
+      for (let j = Math.max(0, row - 1); j <= Math.min(ROWS - 1, row + 1); j++)
+        for (let i = Math.max(0, col - 1); i <= Math.min(COLS - 1, col + 1); i++) {
+          if (walkable(s.map[j * COLS + i])) continue;
+          const vx = p.x - clamp(p.x, i * TILE, (i + 1) * TILE),
+            vy = p.y - clamp(p.y, j * TILE, (j + 1) * TILE);
+          contact(vx, vy, Math.hypot(vx, vy) - 12);
+        }
+      for (const e of s.enemies) {
+        const vx = p.x - e.x,
+          vy = p.y - e.y;
+        contact(vx, vy, Math.hypot(vx, vy) - (e === s.boss ? 39 : 26));
+      }
+      if (best === -Infinity) break;
+      const tx = -ny,
+        ty = nx;
+      const along = tx * ux + ty * uy;
+      let sign = Math.sign(along);
+      // A nearly straight push beside a doorway can miss it by a few pixels.
+      // Only guide the hull if the short side path and the opening are both clear.
+      if (Math.abs(along) < 0.025) {
+        sign = 0;
+        for (let d = 2; d <= 32 && !sign; d += 2) {
+          for (const dir of [-1, 1]) {
+            const sx = p.x + tx * dir * d,
+              sy = p.y + ty * dir * d;
+            if (!free(sx, sy) || !free(sx + ux * 10, sy + uy * 10)) continue;
+            let clear = true;
+            for (let t = 2; t < d; t += 2)
+              if (!free(p.x + tx * dir * t, p.y + ty * dir * t)) {
+                clear = false;
+                break;
+              }
+            if (clear) {
+              sign = dir;
+              break;
+            }
+          }
+        }
+        if (!sign) break;
+      }
+      const speed = budget * (0.54 + 0.46 * Math.abs(along));
+      dx = tx * sign * speed;
+      dy = ty * sign * speed;
+      if (!free(p.x + dx * 0.06, p.y + dy * 0.06)) break;
+    }
+    const travel = Math.hypot(p.x - x0, p.y - y0);
+    if (travel > 0.001) {
+      p.roll += travel;
+      p.heading = Math.atan2(p.y - y0, p.x - x0);
+    }
+    return travel;
+  }
+
   function movePlayer(s, dt) {
     const p = s.player,
       held = (a, b) => Number(keys.has(a) || keys.has(b));
@@ -6221,7 +6366,7 @@ dialog.ga-play {
           (s.active > 0 && s.ult === 4 ? 1.95 : s.map[at(p.x, p.y)] === '=' ? 1.33 : 1)) /
         Math.max(1, power);
     if (power > 0.01) {
-      const travel = translateTank(s, p, x * step, y * step);
+      const travel = drive(s, p, x * step, y * step);
       if (!travel) p.heading = Math.atan2(y, x);
       if (travel && s.trailTime <= 0) {
         s.trailTime = 0.07;
@@ -6277,7 +6422,7 @@ dialog.ga-play {
     armor: ['复合装甲', '生命上限 +2，立即回复 2 点', 3, '⬡'],
     speed: ['涡轮引擎', '移动速度 +12%', 3, '»'],
     heal: ['自动维修', '每 22 秒回血，升级缩短间隔', 3, '✚'],
-    drain: ['战地回收', '每击毁 20 辆敌车恢复 1 点生命', 1, '♥'],
+    drain: ['战地回收', '每击毁 28 辆敌车恢复 1 点生命', 1, '♥'],
     revive: ['备用核心', '本局首次阵亡时满血复活', 1, '✧'],
     magnet: ['补给磁吸', '自动吸收 84 像素内的道具', 1, '⊕'],
     barrier: ['强化防护', '受伤保护时间 +0.45 秒', 3, '◇'],
@@ -6323,7 +6468,8 @@ dialog.ga-play {
     });
     for (const key in perks) s.skills[key] = 0;
   }
-  const needed = (s) => Math.min(125, 4 + (s.rank - 1) * 4);
+  const needed = (s) =>
+    Math.min(480, 4 + (s.rank - 1) * 3 + Math.floor(Math.max(0, s.rank - 7) ** 1.85));
   function eligible(s) {
     return Object.keys(fusions).filter(
       (k) => !s.evolved[k] && fusions[k].slice(2).every((x) => s.skills[x]),
@@ -6496,6 +6642,7 @@ dialog.ga-play {
         impact(s, 'bonus', p.x, p.y, '#b5ffb5', '维修 +1');
       }
     }
+    if (!(k.rocket || k.laser || v.aura)) return;
     const target = closest(s, p);
     if (!target) return;
     if (k.rocket && (s.rocketTime -= dt) <= 0) {
@@ -6544,7 +6691,7 @@ dialog.ga-play {
       for (const e of [...s.enemies])
         if (distance(e, b) < 51 + k.blast * 6) {
           if (s.evolved.storm) e.frozen = 1.2;
-          if (e !== target) hitEnemy(s, e, k.blast || 1, true);
+          if (e !== target) hitEnemy(s, e, (k.blast || 1) * (1 + 0.085 * s.rank), true);
         }
     }
     if (k.chain && s.chainTime <= 0) {
@@ -6552,7 +6699,7 @@ dialog.ga-play {
       if (other && distance(other, b) < 145) {
         s.chainTime = 0.35;
         beamLine(s, b, other, '#3856db', 4);
-        hitEnemy(s, other, k.chain, true);
+        hitEnemy(s, other, k.chain * (1 + 0.08 * s.rank), true);
       }
     }
   }
@@ -6574,7 +6721,9 @@ dialog.ga-play {
   function spawnBoss(s, d) {
     if (s.event?.risk) endEvent(s);
     const spot = commanderSpot(s);
-    const hp = Math.ceil(d.hp * (1.65 + d.id * 0.19 + d.cycle * 0.55) + d.cycle * 750);
+    const hp =
+      Math.ceil(d.hp * (1.65 + d.id * 0.19 + d.cycle * 0.55) + d.cycle * 750) *
+      (d.id === 0 && !d.cycle ? 2 : 3);
     const e = {
       ...unit(0, 'boss'),
       ...d,
@@ -6590,7 +6739,7 @@ dialog.ga-play {
     };
     s.boss = e;
     s.enemies.push(e);
-    s.entry = [];
+    s.entry = s.entry.filter((a) => a.platoon);
     s.guard = Math.max(s.guard, 1.5);
     crush(s, e);
     impact(s, 'entry', e.x, e.y, d.tint);
@@ -6866,7 +7015,7 @@ dialog.ga-play {
     const speed = own ? 380 * (1 + 0.2 * k.range) : sniper ? 260 : Math.min(189, 100 + s.level * 6);
     const extra = own
       ? k.multi + (s.buff.spread > 0 ? 1 : 0) + (s.evolved.hail ? 1 : 0)
-      : a.special === 'elite'
+      : a.special === 'elite' || a.kind === 'scatter'
         ? 1
         : 0;
     for (let j = -extra; j <= extra; j++) {
@@ -6935,7 +7084,10 @@ dialog.ga-play {
       return false;
     }
     if (b.own) {
-      const e = s.enemies.find(
+      const e = nearbyEnemy(
+        s,
+        b.x,
+        b.y,
         (unit) => distance(b, unit) < (unit === s.boss ? 31 : 16) && !b.hit?.includes(unit.serial),
       );
       if (e) {
@@ -6946,7 +7098,13 @@ dialog.ga-play {
           e.tick = e.tick || 0.45;
         }
         if (b.crit) impact(s, 'strike', b.x, b.y, '#ffc343', '暴击');
-        hitEnemy(s, e, b.damage, true);
+        const shield =
+          e.kind === 'warden' &&
+          Math.cos(Math.atan2(-b.vy, -b.vx) - e.aim) > 0.56 &&
+          !b.rocket &&
+          !b.pass;
+        if (shield) impact(s, 'block', b.x, b.y, '#6feafa');
+        hitEnemy(s, e, b.damage * (shield ? 0.48 : 1), true);
         explodeAmmo(s, b, e);
         if (b.pass > 0) {
           (b.hit ??= []).push(e.serial);
@@ -7011,6 +7169,15 @@ dialog.ga-play {
         return;
       }
     }
+    if (e.kind === 'captain' && (e.repair -= dt) <= 0) {
+      e.repair = 3.5;
+      for (const ally of s.enemies)
+        if (ally !== e && ally !== s.boss && distance(ally, e) < 114) {
+          ally.boost = 2.6;
+          ally.cool -= 0.3;
+        }
+      impact(s, 'block', e.x, e.y, '#ffdf76');
+    }
     if (e.kind === 'medic' && (e.repair -= dt) <= 0) {
       e.repair = 3;
       for (const a of s.enemies)
@@ -7022,6 +7189,7 @@ dialog.ga-play {
     advanceEnemy(s, e, dt);
   }
   function tankStep(s, dt) {
+    s.gridLive = false;
     s.level = 1 + Math.floor(s.time / 40);
     s.streak = Math.max(0, s.streak - dt);
     s.trailTime -= dt;
@@ -7059,7 +7227,7 @@ dialog.ga-play {
     autoWeapons(s, dt);
     if (!frozen) {
       runHazards(s, dt);
-      for (const e of [...s.enemies]) if (mode === 'play') tickEnemy(s, e, dt);
+      updateTroops(s, dt);
     }
     s.shots = s.shots.filter(
       (b) => mode === 'play' && !(s.clearFire && !b.own) && ((frozen && !b.own) || fly(s, b, dt)),
@@ -7068,6 +7236,7 @@ dialog.ga-play {
       s.shots = s.shots.filter((b) => b.own);
       s.clearFire = false;
     }
+    s.gridLive = false;
     if (s.celebrate > 0) s.celebrate -= dt;
     if (mode === 'play' && (s.reward ? s.celebrate <= 0 : s.xp >= needed(s))) offer(s);
   }
@@ -7109,189 +7278,530 @@ dialog.ga-play {
     if (parent[to] >= 0) for (let n = to; n !== from; n = parent[n]) path.push(centre(n));
     return path.reverse();
   }
+  // Refresh the shared distance map only after movement or terrain changes.
+  function routeField(s) {
+    const from = at(s.player.x, s.player.y),
+      q = s.flowQueue,
+      f = s.flow;
+    if (s.flowAt === from && s.time < s.flowAge) return;
+    s.flowAt = from;
+    s.flowAge = s.time + 0.7;
+    f.fill(32767);
+    f[from] = 0;
+    q[0] = from;
+    let size = 1;
+    for (let h = 0; h < size; h++) {
+      const i = q[h],
+        x = i % COLS;
+      for (let j = 0; j < 4; j++) {
+        const k = i + [-COLS, 1, COLS, -1][j];
+        if (
+          k < 0 ||
+          k >= f.length ||
+          Math.abs(x - (k % COLS)) > 1 ||
+          f[k] !== 32767 ||
+          !walkable(s.map[k])
+        )
+          continue;
+        f[k] = f[i] + 1;
+        q[size++] = k;
+      }
+    }
+  }
+  function refreshBuckets(s) {
+    for (const i of s.occupied) s.buckets[i].length = 0;
+    s.occupied.length = 0;
+    for (const e of s.enemies) {
+      const i = at(e.x, e.y),
+        bucket = s.buckets[i];
+      if (!bucket.length) s.occupied.push(i);
+      bucket.push(e);
+    }
+    s.gridLive = true;
+  }
+  function nearbyEnemy(s, x, y, match, radius = 1) {
+    if (!s.gridLive) return s.enemies.find(match);
+    const a = Math.floor(x / TILE),
+      b = Math.floor(y / TILE);
+    for (let j = Math.max(0, b - radius); j <= Math.min(ROWS - 1, b + radius); j++)
+      for (let i = Math.max(0, a - radius); i <= Math.min(COLS - 1, a + radius); i++) {
+        const list = s.buckets[j * COLS + i];
+        for (let n = 0; n < list.length; n++) {
+          const e = list[n];
+          if (e.hp > 0 && match(e)) return e;
+        }
+      }
+  }
+  const gunLimit = (s) =>
+    s.boss ? Math.min(5, 2 + s.boss.id) : s.time < 100 ? 4 : s.time < 360 ? 7 : 12;
+  function approach(s, e, goal, flank) {
+    const tile = at(e.x, e.y),
+      f = s.flow,
+      base = f[tile];
+    let best = Infinity,
+      next = tile;
+    for (const j of [tile - COLS, tile + 1, tile + COLS, tile - 1]) {
+      if (
+        j < 0 ||
+        j >= f.length ||
+        Math.abs((j % COLS) - (tile % COLS)) > 1 ||
+        !walkable(s.map[j]) ||
+        f[j] === 32767
+      )
+        continue;
+      const a = centre(j),
+        traffic = s.buckets[j].length;
+      const value =
+        f[j] +
+        Math.min(3, traffic) * (e.wait > 0.2 ? 2.9 : 1.25) +
+        (flank ? distance(a, goal) / 38 : 0) +
+        rand(0.34);
+      if (value < best) {
+        best = value;
+        next = j;
+      }
+    }
+    if (base === 0) return goal;
+    return centre(next);
+  }
   function advanceEnemy(s, e, dt) {
-    const player = s.player,
-      dist = distance(e, player);
-    const hidden = s.map[at(player.x, player.y)] === 'g' && dist > 108;
-    const visible =
-      e.kind !== 'mine' &&
-      !hidden &&
-      onScreen(s, e, 6) &&
-      dist < (e.kind === 'sniper' ? 295 : 250) &&
-      clearLine(s, e, player);
+    const p = s.player,
+      dist = distance(e, p),
+      kind = e.kind;
+    const hidden = s.map[at(p.x, p.y)] === 'g' && dist > 104;
+    const mortar = kind === 'mortar',
+      sniper = kind === 'sniper',
+      scout = kind === 'scout',
+      shotgun = kind === 'scatter';
+    const guard = kind === 'warden' || kind === 'heavy',
+      support = kind === 'medic' || kind === 'captain';
+    const range = shotgun ? 132 : sniper ? 295 : mortar ? 315 : 218;
     e.cool -= dt;
     e.plan -= dt;
     if (e.wind > 0) {
       e.wind -= dt;
       if (e.wind <= 0) {
-        shoot(s, e, false);
-        e.cool = Math.max(1.5, 3.2 - s.level * 0.12) + rand(0.85);
+        if (mortar) {
+          warning(s, e.impactX, e.impactY, 36, 1.35, 'shell');
+          tankSound('enemy');
+        } else shoot(s, e, false);
+        e.cool = (mortar ? 5.3 : sniper ? 4.3 : Math.max(2.4, 4.2 - s.level * 0.09)) + rand(1.1);
       }
       return;
     }
-    if (visible) {
-      e.aim = angleTo(e, player);
-      if (e.cool <= 0) {
-        e.wind = e.kind === 'sniper' ? 1.1 : e.kind === 'heavy' ? 0.71 : 0.54;
+    if (e.plan <= 0) {
+      e.plan = dist > 260 ? 0.38 + rand(0.22) : 0.13 + rand(0.12);
+      e.sight =
+        kind !== 'mine' &&
+        !hidden &&
+        dist < range &&
+        (mortar || (onScreen(s, e, 5) && clearLine(s, e, p)));
+      let goal = p,
+        flank = false;
+      if (scout && dist < 230 && dist > 69) {
+        const a = angleTo(p, e) + (e.serial % 2 ? 1 : -1) * 1.1;
+        goal = { x: p.x + Math.cos(a) * 90, y: p.y + Math.sin(a) * 90 };
+        flank = true;
+      }
+      if (support || scout) {
+        const leader = nearbyEnemy(
+          s,
+          e.x,
+          e.y,
+          (a) => a !== e && (support ? ['heavy', 'warden'].includes(a.kind) : a.special === 'elite'),
+          3,
+        );
+        if (leader && dist > 145) {
+          goal = leader;
+          flank = true;
+        }
+      }
+      e.goal = approach(s, e, goal, flank);
+    }
+    if (e.sight && !hidden && dist < range) {
+      e.aim = angleTo(e, p);
+      if (
+        e.cool <= 0 &&
+        s.gunClock <= 0 &&
+        s.firing < gunLimit(s) &&
+        (mortar || (onScreen(s, e, 4) && clearLine(s, e, p)))
+      ) {
+        e.wind = mortar ? 0.8 : sniper ? 1.18 : shotgun ? 0.88 : guard ? 0.84 : 0.68;
+        e.impactX = p.x;
+        e.impactY = p.y;
+        s.gunClock = s.boss
+          ? 0.63
+          : s.time < 50
+            ? 1.05 - s.time * 0.009
+            : Math.max(0.125, 0.53 - 0.00062 * s.time);
+        s.firing++;
         return;
       }
-      if (dist < (e.kind === 'sniper' ? 177 : e.kind === 'scout' ? 72 : 135)) return;
+      if (
+        dist <
+          (mortar ? 238 : sniper ? 184 : scout ? 68 : shotgun ? 86 : guard ? 94 : support ? 151 : 124) &&
+        e.wait < 0.15
+      )
+        return;
     }
-    if (e.plan <= 0) {
-      e.path = findRoute(s, e);
-      e.plan = 0.52 + rand(0.34);
-      const now = centre(at(e.x, e.y));
-      if (e.path.length && distance(now, e) > 2 && !clearLine(s, e, e.path[0])) e.path.unshift(now);
-    }
-    while (e.path.length && distance(e, e.path[0]) < 1) e.path.shift();
-    let goal = e.path[0] || player;
-    // Recenter before turning into a one-tile bridge or a narrow corridor.
+    let goal = e.goal || p;
     const center = centre(at(e.x, e.y));
     if (
-      e.path.length &&
-      distance(center, e) > 1.5 &&
-      ((Math.abs(goal.x - center.x) > 1 && Math.abs(e.y - center.y) > 5) ||
-        (Math.abs(goal.y - center.y) > 1 && Math.abs(e.x - center.x) > 5))
+      dist > 35 &&
+      distance(center, e) > 2 &&
+      ((Math.abs(goal.x - center.x) > 6 && Math.abs(e.y - center.y) > 5) ||
+        (Math.abs(goal.y - center.y) > 6 && Math.abs(e.x - center.x) > 5))
     )
       goal = center;
-    const angle = angleTo(e, goal);
-    const step =
-      (e.kind === 'mine' ? 70 : e.kind === 'heavy' ? 27 : e.kind === 'scout' ? 49 : 37) *
-      (1 + Math.min(9, s.level) * 0.04) *
-      dt;
-    const travel = translateTank(s, e, Math.cos(angle) * step, Math.sin(angle) * step);
-    if (!visible) e.aim = e.heading;
-    if (travel < step * 0.08) {
+    const dir = angleTo(e, goal),
+      speed = kind === 'mine' ? 57 : scout ? 49 : guard ? 28 : shotgun ? 43 : mortar ? 25 : 34;
+    const step = speed * dt * (1 + Math.min(10, s.level) * 0.021) * (e.boost > 0 ? 1.24 : 1);
+    let travel = translateTank(s, e, Math.cos(dir) * step, Math.sin(dir) * step);
+    if (travel < step * 0.12) {
       e.wait += dt;
-      if (e.wait > 0.24) {
-        const mid = centre(at(e.x, e.y)),
-          a = angleTo(e, mid);
-        if (distance(e, mid) > 2) translateTank(s, e, Math.cos(a) * step, Math.sin(a) * step);
-        else if (e.path.length) e.path.shift();
-        e.plan = 0.32;
+      if (e.wait > 0.12) {
+        const side = dir + ((e.serial % 2 ? 1 : -1) * (e.wait > 0.5 ? -1 : 1) * PI) / 2;
+        travel += translateTank(s, e, Math.cos(side) * step, Math.sin(side) * step);
+        if (e.wait > 0.8) {
+          e.wait = 0.17;
+          e.plan = 0;
+        }
       }
     } else e.wait = 0;
+    if (!e.sight) e.aim = e.heading;
   }
+  function updateTroops(s, dt) {
+    routeField(s);
+    refreshBuckets(s);
+    s.gunClock -= dt;
+    s.firing = 0;
+    for (const e of s.enemies) if (e !== s.boss && e.wind > 0) s.firing++;
+    s.enemyStep++;
+    for (const e of [...s.enemies]) {
+      if (mode !== 'play' || e.hp <= 0) continue;
+      const stride = e === s.boss || e.wind > 0 ? 1 : onScreen(s, e, 24) ? 2 : 6;
+      e.brain = (e.brain || 0) + dt;
+      if ((s.enemyStep + e.serial) % stride !== 0) continue;
+      const elapsed = Math.min(0.07, e.brain);
+      e.brain = 0;
+      if (e.boost > 0) e.boost -= elapsed;
+      tickEnemy(s, e, elapsed);
+    }
+  }
+  function drawInsignia(c, a, tint) {
+    const col = tint || '#ebf6ff';
+    if (a.kind === 'warden') {
+      poly(c, col, -6, -5, 0, -7, 6, -5, 5, 2, 0, 7, -5, 2);
+      poly(c, '#263940', -3, -3, 0, -4, 3, -3, 2, 1, 0, 4, -2, 1);
+      ring(c, 0, 0, 18, '#7cfbfc', 3, a.aim - 0.97, a.aim + 0.97);
+    } else if (a.kind === 'mortar') {
+      ring(c, 0, 0, 5, col, 2);
+      disc(c, 0, 0, 1.6, col);
+      for (let i = 0; i < 4; i++)
+        stroke(
+          c,
+          4 * Math.cos((i * PI) / 2),
+          4 * Math.sin((i * PI) / 2),
+          8 * Math.cos((i * PI) / 2),
+          8 * Math.sin((i * PI) / 2),
+          col,
+          1.4,
+        );
+    } else if (a.kind === 'scatter') {
+      for (let i = -1; i <= 1; i++) stroke(c, 2 * i, 5, 5 * i, -5, col, 2);
+    } else if (a.kind === 'captain') {
+      for (const y of [-5, 0]) {
+        stroke(c, -5, y + 4, 0, y, col, 2.3);
+        stroke(c, 0, y, 5, y + 4, col, 2.3);
+      }
+    } else {
+      ring(c, 0, 0, 5, col);
+      disc(c, 0, 0, 2, col);
+    }
+  }
+
   // Armour is set on deployment. Tanks already under fire keep their current HP.
   function cannon(s, rank = s.rank) {
     const levels = rank - 1;
-    const base = 0.62 + 0.08 * Math.min(11, levels) + 0.05 * Math.max(0, levels - 11);
+    const base = 0.62 + 0.115 * Math.min(11, levels) + 0.092 * Math.max(0, levels - 11);
     return Math.round(base * (1 + 0.25 * s.skills.power) * 100) / 100;
   }
-  function maxTroops(time) {
-    if (time < 60) return 3 + Math.floor(time / 30);
-    if (time < 300) return 5 + Math.floor((time - 60) / 60);
-    return Math.min(14, 9 + Math.floor((time - 300) / 90));
+  // Time anchors for regular troops. Event units, assault waves and commanders have independent budgets.
+  const strength = [
+    [0, 8],
+    [30, 12],
+    [60, 16],
+    [120, 20],
+    [180, 25],
+    [300, 32],
+    [480, 40],
+    [600, 48],
+    [900, 55],
+    [1200, 60],
+  ];
+  function maxTroops(t) {
+    for (let j = 1; j < strength.length; j++) {
+      const [end, to] = strength[j],
+        [start, from] = strength[j - 1];
+      if (t < end) return from + Math.floor(((t - start) * (to - from)) / (end - start));
+    }
+    return 60;
   }
+  const armourBase = {
+    scout: 1,
+    standard: 1.8,
+    mine: 1.1,
+    medic: 2.2,
+    sniper: 1.7,
+    heavy: 2.9,
+    warden: 2.6,
+    mortar: 1.6,
+    scatter: 1.9,
+    captain: 2.5,
+  };
   function armour(kind, time) {
-    const base = { scout: 1, standard: 1.8, mine: 1.1, medic: 2.2, sniper: 1.7, heavy: 2.9 }[kind];
-    const step = Math.floor(time / 30);
-    const extra = 0.34 * Math.min(6, step) + 0.54 * Math.max(0, step - 6);
-    return (
+    const step = Math.floor(time / 30),
+      extra = 0.34 * Math.min(6, step) + 0.54 * Math.max(0, step - 6);
+    const old =
       Math.round(
-        (base + extra * (kind === 'heavy' ? 1.35 : kind === 'scout' || kind === 'mine' ? 0.78 : 1)) *
-          100,
-      ) / 100
-    );
+        100 *
+          (armourBase[kind] +
+            extra *
+              (['heavy', 'warden'].includes(kind) ? 1.35 : ['scout', 'mine'].includes(kind) ? 0.78 : 1)),
+      ) / 100;
+    return Math.round(old * 300) / 100;
+  }
+  const platoons = [
+    [45, '轻骑突袭', 8, ['scout']],
+    [120, '铁壁包围', 12, ['standard']],
+    [240, '重装纵队', 8, ['heavy']],
+    [360, '爆破小队', 15, ['mine']],
+    [
+      540,
+      '混合军团',
+      20,
+      ['captain', 'warden', 'scatter', 'standard', 'scout', 'sniper', 'mortar', 'heavy'],
+    ],
+  ];
+  function nextPlatoon(s) {
+    const n = s.waveNo;
+    if (n < platoons.length) return platoons[n];
+    const source = platoons[s.waveType];
+    return [720 + (n - 5) * 120, '强化' + source[1], Math.min(24, source[2] + 6), source[3]];
+  }
+  function initArmy(s) {
+    Object.assign(s, {
+      waveNo: 0,
+      waveType: 4,
+      wave: null,
+      warningAt: -1,
+      waveReady: 0,
+      notices: null,
+      buckets: Array.from({ length: COLS * ROWS }, () => []),
+      occupied: [],
+      gridLive: false,
+      flow: new Int16Array(COLS * ROWS),
+      flowQueue: new Int16Array(COLS * ROWS),
+      flowAt: -1,
+      flowAge: 0,
+      gunClock: 0,
+      lowFx: false,
+      frameCost: 16,
+      spawnTurn: 0,
+      spawnSerial: 0,
+      recent: [],
+      bearing: rand(tau),
+      recycle: 1,
+      enemyStep: 0,
+    });
+    for (let i = 0; i < 5; i++) {
+      const k = reinforcementTile(s, 0);
+      if (k < 0) break;
+      const e = deploy(s, k, ['standard', 'scout', 'scatter', 'standard', 'scout'][i]);
+      e.cool = 3.5 + i * 0.42;
+      s.enemies.push(e);
+    }
+    s.enemies.forEach((e, i) => {
+      e.serial = i + 1;
+      e.aim = e.heading = angleTo(e, s.player);
+      e.cool += i * 0.3;
+    });
+    s.serial = s.enemies.length;
   }
   function deploy(s, i, kind) {
     const e = unit(i, kind);
     e.hp = e.max = armour(kind, s.time);
+    e.repair = 2.8;
+    e.steer = 0;
+    e.boost = 0;
+    e.brain = 0;
+    e.cool = 1.6 + rand(2);
     return e;
   }
-  // Rotate the approach through eight bearings, remembering recent tiles even after kills.
-  function reinforcementTile(s) {
+  function chooseKind(s) {
+    const n = ++s.spawnSerial;
+    if (s.time >= 100 && n % 17 === 0) return 'captain';
+    if (s.time >= 75 && n % 13 === 0) return 'medic';
+    if (s.time >= 65 && n % 11 === 0) return 'mortar';
+    if (s.time >= 32 && n % 9 === 0) return 'warden';
+    if (s.time >= 42 && n % 7 === 0) return 'sniper';
+    if (s.time >= 24 && n % 8 === 0) return 'mine';
+    if (n % 5 === 0) return 'scatter';
+    return n % 4 === 0 ? 'heavy' : n % 3 === 0 ? 'scout' : 'standard';
+  }
+  // Alternate three distance bands. Prefer a new bearing and leave a gap between adjacent arrivals.
+  function reinforcementTile(s, band) {
     const bearing = s.bearing;
-    s.bearing = (bearing + (3 * PI) / 4) % tau;
-    const p = s.player;
+    s.bearing = (bearing + (7 * PI) / 8) % tau;
+    const p = s.player,
+      layer = band ?? [0, 1, 0, 2, 1][s.spawnTurn++ % 5];
+    const r = [181, 254, 335][layer];
     let best = -Infinity,
       tile = -1;
-    const x0 = Math.floor(p.x / TILE),
-      y0 = Math.floor(p.y / TILE);
-    for (let y = Math.max(y0 - 9, 0); y <= Math.min(ROWS - 1, y0 + 9); y++)
-      for (let x = Math.max(x0 - 9, 0); x <= Math.min(COLS - 1, x0 + 9); x++) {
-        const i = x + y * COLS;
-        if (!walkable(s.map[i]) || s.recent.includes(i)) continue;
-        const a = centre(i),
-          d = distance(a, p);
-        if (
-          d < 175 ||
-          d > 302 ||
-          s.entry.some((b) => distance(a, b) < 70) ||
-          s.enemies.some((b) => distance(a, b) < 50) ||
-          s.caches.some((b) => distance(a, b) < 34) ||
-          s.pickups.some((b) => distance(a, b) < 29) ||
-          (s.event?.target && distance(a, s.event.target) < 46)
-        )
-          continue;
-        const dir = angleTo(p, a);
-        const crowd = s.enemies.reduce(
-          (count, b) => count + (Math.cos(dir - angleTo(p, b)) > 0.78 ? 1 : 0),
-          0,
-        );
-        const score =
-          2 * Math.cos(dir - bearing) +
-          rand(1.6) -
-          crowd * 0.8 +
-          (onScreen(s, a) ? 0 : 0.38) -
-          Math.abs(d - 223) * 0.011;
-        if (score > best) {
-          best = score;
-          tile = i;
-        }
+    for (let n = 0; n < 110; n++) {
+      const a = bearing + (n < 24 ? rand(1.1) - 0.55 : rand(tau)),
+        d = r + rand(67) - 30;
+      const x = Math.floor((p.x + Math.cos(a) * d) / TILE),
+        y = Math.floor((p.y + Math.sin(a) * d) / TILE);
+      if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue;
+      const i = y * COLS + x;
+      if (!walkable(s.map[i]) || s.recent.includes(i)) continue;
+      const pos = centre(i),
+        range = distance(pos, p);
+      if (
+        range < 162 ||
+        range > 390 ||
+        s.entry.some((b) => distance(pos, b) < 43) ||
+        s.enemies.some((b) => distance(pos, b) < 36) ||
+        s.caches.some((b) => distance(pos, b) < 29) ||
+        s.pickups.some((b) => distance(pos, b) < 26) ||
+        (s.event?.target && distance(pos, s.event.target) < 40)
+      )
+        continue;
+      const score = Math.cos(angleTo(p, pos) - bearing) * 2 + rand(0.62) - Math.abs(range - r) * 0.009;
+      if (score > best) {
+        best = score;
+        tile = i;
       }
+      if (n >= 14 && tile >= 0) break;
+    }
     if (tile >= 0) {
       s.recent.push(tile);
-      if (s.recent.length > 15) s.recent.shift();
+      if (s.recent.length > 28) s.recent.shift();
     }
     return tile;
   }
-  function queueReinforcements(s, dt) {
-    const cap = s.boss ? 3 + Math.min(3, s.boss.id) + Math.min(3, s.summon) : maxTroops(s.time);
-    s.recycle -= dt;
-    if (s.recycle <= 0) {
-      s.recycle = 1;
-      s.enemies = s.enemies.filter((e) => e === s.boss || e.special || distance(e, s.player) < 455);
+  function waveTick(s, dt) {
+    const [due, name, total, kinds] = nextPlatoon(s);
+    const unsafe = s.boss || s.reward || nextBoss(s).due - s.time < 8;
+    if (unsafe) {
+      if (s.wave || s.time >= due - 5) s.waveReady = s.time + 5;
+      return;
     }
-    s.respawn -= dt;
-    if (s.respawn > 0) return;
-    const deficit = cap - s.enemies.length - s.entry.length;
-    if (deficit < 1) return;
-    const count = s.boss || s.time < 60 ? 1 : Math.min(s.time >= 300 ? 3 : 2, Math.ceil(deficit / 2));
-    for (let n = 0; n < count; n++) {
-      const i = reinforcementTile(s);
+    if (s.time < due - 5) return;
+    if (s.warningAt !== s.waveNo) {
+      s.warningAt = s.waveNo;
+      s.waveReady = Math.max(due, s.time + 4.95);
+      tankSound('alarm');
+      if (s.event?.risk) endEvent(s);
+    }
+    if (s.time + 0.0001 < s.waveReady) return;
+    if (!s.wave) s.wave = { left: total, cd: 0 };
+    const w = s.wave;
+    if ((w.cd -= dt) > 0) return;
+    const batch = Math.min(kinds[0] === 'mine' ? 3 : 4, w.left);
+    for (let n = 0; n < batch; n++) {
+      const type = kinds[(total - w.left) % kinds.length],
+        i = reinforcementTile(s, n % 2);
       if (i < 0) break;
-      const wait = 1.25 + 0.28 * n;
-      s.entry.push({ ...centre(i), i, ttl: wait, wait });
+      s.entry.push({
+        ...centre(i),
+        i,
+        wait: 1.3,
+        ttl: 1.3,
+        platoon: true,
+        kind: type,
+        hardened: s.waveNo >= 5,
+      });
+      w.left--;
     }
-    s.respawn = s.summon ? 0.35 : s.boss ? 1.7 : Math.max(1.25, 1.9 - 0.00085 * s.time);
+    w.cd = kinds[0] === 'mine' ? 1.85 : 1.05;
+    if (w.left <= 0) {
+      s.notices = { until: s.time + 2.8, name, total };
+      s.wave = null;
+      s.waveNo++;
+      s.waveReady = 0;
+      s.waveType = Math.floor(rand(platoons.length));
+    }
   }
-
+  function waveNotice(s) {
+    if (s.boss || s.reward) return null;
+    const [due, name, total] = nextPlatoon(s);
+    if (s.wave) return { name, hint: '分批增援 · ' + total + ' 辆', risk: true };
+    if (s.warningAt === s.waveNo && s.time >= due - 5)
+      return {
+        name,
+        hint: total + ' 辆来袭 · ' + Math.max(1, Math.ceil(s.waveReady - s.time)) + 's',
+        risk: true,
+      };
+    if (s.notices?.until > s.time)
+      return { name: s.notices.name, hint: '军团出击 · ' + s.notices.total + ' 辆', risk: true };
+    return null;
+  }
+  function regular(e) {
+    return !e.special && !e.platoon && !e.raid && e.kind !== 'boss';
+  }
   function reinforce(s, dt) {
-    queueReinforcements(s, dt);
+    waveTick(s, dt);
+    if ((s.recycle -= dt) <= 0) {
+      s.recycle = 1;
+      s.enemies = s.enemies.filter((e) => e === s.boss || e.special || distance(e, s.player) < 480);
+    }
+    const cap = maxTroops(s.time),
+      count = s.enemies.filter(regular).length + s.entry.filter(regular).length;
+    const missing = cap - count,
+      urgent = count < cap * 0.55;
+    s.respawn -= dt;
+    if (missing > 0 && (s.respawn <= 0 || (urgent && s.respawn > 0.31))) {
+      const batch = Math.min(missing, urgent ? 6 : Math.min(6, 2 + Math.floor(s.time / 150)));
+      for (let j = 0; j < batch; j++) {
+        const i = reinforcementTile(s, s.boss && !s.summon ? 2 : undefined);
+        if (i < 0) continue;
+        const wait = 1.15 + j * 0.09;
+        s.entry.push({ ...centre(i), i, ttl: wait, wait });
+      }
+      s.respawn = urgent ? 0.3 : Math.max(0.3, 0.8 - s.time / 1100);
+    }
+    if (
+      s.boss &&
+      s.summon > 0 &&
+      s.entry.filter((e) => e.raid).length < 4 &&
+      s.enemies.filter((e) => e.raid).length < 6
+    ) {
+      const i = reinforcementTile(s, 0);
+      if (i >= 0) {
+        s.entry.push({ ...centre(i), i, ttl: 1.25, raid: true });
+        s.summon--;
+      }
+    }
     for (const a of s.entry) {
-      a.ttl -= dt;
-      if (a.ttl > 0) continue;
-      if (distance(a, s.player) < 128 || s.enemies.some((e) => distance(a, e) < 34)) continue;
-      const n = ++s.serial;
-      const kind =
-        s.time > 105 && n % 9 === 0
-          ? 'medic'
-          : s.time > 42 && n % 7 === 0
-            ? 'sniper'
-            : s.time > 18 && n % 5 === 0
-              ? 'mine'
-              : n % 4 === 0
-                ? 'heavy'
-                : n % 3 === 0
-                  ? 'scout'
-                  : 'standard';
-      const e = deploy(s, a.i, a.raid ? 'scout' : kind);
+      if ((a.ttl -= dt) > 0) continue;
+      if (
+        distance(a, s.player) < 128 ||
+        s.enemies.some((e) => distance(e, a) < (e === s.boss ? 47 : 31))
+      ) {
+        if (a.platoon && a.retries !== 3) {
+          const i = reinforcementTile(s, 1);
+          if (i >= 0)
+            Object.assign(a, centre(i), { i, ttl: 1.2, wait: 1.2, retries: (a.retries || 0) + 1 });
+        }
+        continue;
+      }
+      const e = deploy(s, a.i, a.kind || (a.raid ? 'scout' : chooseKind(s)));
       e.raid = !!a.raid;
-      e.repair = 1.5;
-      if (s.summon) s.summon--;
-
-      e.serial = n;
+      e.platoon = !!a.platoon;
+      if (a.hardened) e.hp = e.max = Math.ceil(e.max * 1.25);
+      e.serial = ++s.serial;
       e.aim = e.heading = angleTo(e, s.player);
       s.enemies.push(e);
       impact(s, 'entry', a.x, a.y, '#fff2ca');
@@ -7341,22 +7851,22 @@ dialog.ga-play {
       s.kills++;
       s.energy = Math.min(
         100,
-        s.energy + (e.kind === 'heavy' ? 9 : 6) / Math.max(1, Math.min(2, s.time / 200)),
+        s.energy + (e.kind === 'heavy' ? 8 : 5) / Math.max(1, Math.min(2.6, s.time / 160)),
       );
       if (e.special) treasure(s, e);
-      s.xp += e.kind === 'heavy' ? 2 : 1;
-      if (s.skills.drain && ++s.regen >= 20) {
+      s.xp += ['heavy', 'warden', 'captain'].includes(e.kind) ? 2 : 1;
+      if (s.skills.drain && ++s.regen >= 28) {
         s.regen = 0;
         s.hp = Math.min(s.maxHp, s.hp + 1);
       }
-      s.combo = s.streak > 0 ? Math.min(5, s.combo + 1) : 1;
+      s.combo = s.streak > 0 ? Math.min(10, s.combo + 1) : 1;
       s.streak = 3.6;
-      const pts = (e.kind === 'heavy' ? 200 : e.kind === 'scout' ? 100 : 130) + 25 * (s.combo - 1);
+      const pts = (e.kind === 'heavy' ? 200 : e.kind === 'scout' ? 100 : 130) + 32 * (s.combo - 1);
       s.score += pts;
       label = '+' + pts;
-      if (s.kills % (s.time >= 180 ? 5 : 3) === 0) supply(s, e);
+      if (s.kills % (s.time < 120 ? 4 : s.time < 420 ? 6 : 8) === 0) supply(s, e);
     }
-    s.respawn = Math.max(s.respawn, 0.18);
+
     impact(s, 'blast', e.x, e.y, '#ff852f', label);
     tankSound('boom');
   }
@@ -7397,6 +7907,8 @@ dialog.ga-play {
       bonus: 0.4,
       entry: 0.28,
     }[type];
+    if (!onScreen(s, { x, y }, 45)) return;
+    if (s.fx.length > 115) s.fx.splice(0, 12);
     s.fx.push({ type, x, y, color, ttl, span: ttl });
     if (text) {
       const nearby = s.fx.filter(
@@ -7406,7 +7918,15 @@ dialog.ga-play {
       s.fx.push({ type: 'text', x, y, color, text, ttl: 0.82, span: 0.82 });
     }
     if (type === 'hurt' || type === 'blast') s.shake = Math.max(s.shake, type === 'hurt' ? 0.22 : 0.095);
-    const count = type === 'blast' ? 18 : type === 'strike' ? 5 : 8;
+    const count = s.lowFx
+      ? type === 'blast'
+        ? 7
+        : 2
+      : type === 'blast'
+        ? 18
+        : type === 'strike'
+          ? 5
+          : 8;
     for (let i = 0; i < count; i++) {
       const angle = rand(tau),
         v = 40 + rand(type === 'blast' ? 125 : 72);
@@ -7419,7 +7939,8 @@ dialog.ga-play {
         col: i % 3 ? color : '#fff2c1',
       });
     }
-    if (s.bits.length > 180) s.bits.splice(0, s.bits.length - 180);
+    const limit = s.lowFx ? 72 : 164;
+    if (s.bits.length > limit) s.bits.splice(0, s.bits.length - limit);
   }
   // Local Web Audio effects: oscillator body, filtered noise and short decay transients.
   let audioNoise, noiseContext;
@@ -7750,7 +8271,15 @@ dialog.ga-play {
           ? '#dd9cff'
           : a.kind === 'ally'
             ? '#84ffff'
-            : { mine: '#ff9b29', sniper: '#89bfff', medic: '#c8fa76' }[a.kind];
+            : {
+                mine: '#ff9b29',
+                sniper: '#89bfff',
+                medic: '#c8fa76',
+                warden: '#6cf1ff',
+                mortar: '#ec9eff',
+                scatter: '#ffbf62',
+                captain: '#ffed6b',
+              }[a.kind];
     const ink = '#172d38',
       base =
         a.special === 'gold'
@@ -7759,11 +8288,9 @@ dialog.ga-play {
             ? '#7831a1'
             : a.kind === 'ally'
               ? '#166eae'
-              : player
-                ? '#137d69'
-                : heavy
-                  ? '#834166'
-                  : '#b23532',
+              : { warden: '#3e5973', mortar: '#794094', scatter: '#b65722', captain: '#a07929' }[
+                  a.kind
+                ] || (player ? '#137d69' : heavy ? '#834166' : '#b23532'),
       light = tint || (player ? '#83f6ae' : heavy ? '#ffa966' : scout ? '#ff9370' : '#ff6956');
     c.save();
     c.translate(a.x, a.y);
@@ -7825,7 +8352,7 @@ dialog.ga-play {
     c.restore();
     c.save();
     c.rotate(a.aim + PI / 2);
-    if (a.wind > 0 && !s.buff.frost) {
+    if (a.wind > 0 && !s.buff.frost && a.kind !== 'mortar') {
       const range = Math.min(a.kind === 'sniper' ? 410 : 148, distance(a, s.player));
       c.setLineDash([4, 4]);
       stroke(c, 0, -19, 0, -range, '#d33c3999', 2);
@@ -7853,6 +8380,8 @@ dialog.ga-play {
     rect(c, -4, -4, 7, 6, base);
     rect(c, -3, -4, 6, 2, player ? '#fcf1a1' : '#ffe5c3');
     c.restore();
+    if (a.boost > 0) poly(c, '#ffdc49', -6, -16, 0, -21, 6, -16, 0, -18);
+    if (a.platoon) rect(c, -6, 12, 12, 2, '#ffe364');
     if (tint) {
       disc(c, 0, 0, 8, ink);
       if (a.kind === 'medic') {
@@ -7860,8 +8389,7 @@ dialog.ga-play {
         rect(c, -6, -2, 12, 4, tint);
       } else if (a.kind === 'mine') spark(c, 0, 0, 8, tint);
       else {
-        ring(c, 0, 0, 5, tint);
-        disc(c, 0, 0, 2, tint);
+        drawInsignia(c, a, tint);
       }
     }
     if (a.hit > 0) {
@@ -7938,7 +8466,8 @@ dialog.ga-play {
       }
     drawSite(c, s);
     for (const v of s.entry) {
-      disc(c, v.x, v.y, 16, '#d9423755');
+      if (!onScreen(s, v, 20)) continue;
+      disc(c, v.x, v.y, 16, v.platoon ? '#ff940888' : '#d9423755');
       ring(c, v.x, v.y, 12 + v.ttl * 5, '#fff4c9', 2);
       ring(c, v.x, v.y, 16, '#c03638', 3, -PI / 2, -PI / 2 + tau * (1 - v.ttl / (v.wait || 1.25)));
       rect(c, v.x - 2, v.y - 9, 4, 10, '#a63532');
@@ -7946,11 +8475,12 @@ dialog.ga-play {
     }
     drawWarnings(c, s);
     for (const a of s.pickups) drawDrop(c, a, s);
-    for (const a of s.enemies) drawUnit(c, a, s);
+    for (const a of s.enemies) if (onScreen(s, a, 42)) drawUnit(c, a, s);
     drawUnit(c, s.player, s);
     drawExtras(c, s);
     specialVisual(c, s);
     for (const b of s.shots) {
+      if (!onScreen(s, b, 30)) continue;
       const color = b.own ? '#106e61' : s.buff.frost ? '#4a9bcf' : '#d22e2f';
       stroke(c, b.x, b.y, b.x - b.vx * 0.045, b.y - b.vy * 0.045, color + '9c', 5);
       disc(c, b.x, b.y, b.own ? 4 : 5.3, b.own ? '#134040' : '#611d30');
@@ -8076,9 +8606,7 @@ dialog.ga-play {
       len = Math.hypot(x, y);
     const min = Math.max(9, radius * 0.21);
     controls.moving = len > (controls.moving ? min * 0.68 : min);
-    let angle = Math.atan2(y, x);
-    const cardinal = Math.round(angle / (PI / 2)) * (PI / 2);
-    if (Math.abs(angle - cardinal) < 0.22) angle = cardinal;
+    const angle = Math.atan2(y, x);
     const magnitude = controls.moving ? clamp((len - min * 0.62) / (radius * 0.58), 0.22, 1) : 0;
     controls.mx = Math.cos(angle) * magnitude;
     controls.my = Math.sin(angle) * magnitude;
@@ -8349,6 +8877,10 @@ dialog.ga-play {
   }
   function animate(now) {
     if (mode !== 'play') return;
+    if (state.game === 0) {
+      state.frameCost = 0.94 * state.frameCost + 0.06 * Math.min(80, now - previous);
+      state.lowFx = state.frameCost > (state.lowFx ? 21 : 27);
+    }
     carry += Math.min(0.08, (now - previous) / 1000);
     previous = now;
     const dt = 1 / 120,
@@ -8440,6 +8972,7 @@ dialog.ga-play {
             '  ·  LV ' +
             s.rank +
             '\n' +
+            '盾卫挡正面，散弹车近攻，迫击炮越墙，指挥车加速友军。\n' +
             (loadout(s) || '击毁敌车获得经验，升级时可选择强化。') +
             '\n再次点击「大厅」可退出。'
           : g.tip
