@@ -5509,7 +5509,8 @@ dialog.ga-play {
         distance(t, p) +
         (onScreen(s, t, -30) ? 36 : 0) +
         (walkable(s.map[at(x, y)]) ? 20 : 0) -
-        s.enemies.filter((e) => distance(e, t) < 53).length * 90 +
+        s.enemies.filter((e) => distance(e, t) < 53).length * 90 -
+        s.entry.filter((a) => distance(a, t) < 50).length * 100 +
         rand(6);
       if (distance(t, p) >= 148 && v > best) {
         best = v;
@@ -5681,10 +5682,7 @@ dialog.ga-play {
     const v = s.event;
     if (!v) return;
     if (v.target?.special) s.enemies = s.enemies.filter((e) => e !== v.target);
-    if (v.id === 'siege') {
-      s.entry = s.entry.filter((e) => !e.raid);
-      s.enemies = s.enemies.filter((e) => !e.raid);
-    }
+
     if (v.id === 'raid') s.hazards = s.hazards.filter((h) => h.kind !== 'air');
     s.event = null;
   }
@@ -6406,6 +6404,14 @@ dialog.ga-play {
     }
     controls.pending = Math.max(0, controls.pending - dt);
   }
+  const iceChance = [0, 20, 35],
+    iceDuration = 1.2;
+  function tryFreeze(s, e) {
+    if (!s.skills.ice || e.frozen > 0 || e.shieldTime > 0 || e.hp <= 0) return;
+    if (Math.random() * 100 >= iceChance[s.skills.ice]) return;
+    e.frozen = iceDuration;
+    impact(s, 'strike', e.x, e.y, '#8aefff', e === s.boss ? '减速' : '冰冻');
+  }
   // [name, description, rank cap, emblem]
   const perks = {
     power: ['重型弹头', '主炮伤害 +25%', 5, '✦'],
@@ -6414,7 +6420,7 @@ dialog.ga-play {
     bounce: ['弹射炮弹', '钢墙或边界反弹 +1 次', 2, '↗'],
     pierce: ['穿甲弹', '额外贯穿 1 名敌人', 3, '➤'],
     blast: ['爆炸弹', '命中产生范围伤害', 3, '✹'],
-    ice: ['冰冻弹', '减缓敌军行动，持续 1.5 秒', 2, '❄'],
+    ice: ['冰冻弹', '命中有概率冻结敌人', 2, '❄'],
     fire: ['燃烧弹', '命中后持续灼烧 2 秒', 3, '♨'],
     rocket: ['追踪导弹', '自动发射制导弹，升级缩短间隔', 3, '➹'],
     laser: ['激光炮', '自动向敌人发射穿透激光', 3, '↯'],
@@ -6440,7 +6446,7 @@ dialog.ga-play {
     gatling: ['加特林炮', '射速再提升 50%', 'rapid', 'multi'],
     swarm: ['蜂群导弹', '每轮齐发 4 枚导弹', 'blast', 'rocket'],
     ray: ['毁灭射线', '激光伤害翻倍，冷却减半', 'pierce', 'laser'],
-    storm: ['极寒风暴', '爆炸冻结周围敌人', 'ice', 'blast'],
+    storm: ['极寒风暴', '爆炸有概率冻结周围敌人', 'ice', 'blast'],
     hail: ['弹幕风暴', '额外两枚侧弹，反弹次数翻倍', 'bounce', 'multi'],
     aura: ['烈焰装甲', '持续灼烧周围的敌人', 'orbit', 'fire'],
   };
@@ -6587,7 +6593,9 @@ dialog.ga-play {
         '</i><span><b>' +
         name +
         '</b><small>' +
-        desc +
+        (k === 'ice'
+          ? '命中有 ' + iceChance[s.skills.ice + n] + '% 概率冻结 ' + iceDuration + ' 秒，首领减速'
+          : desc) +
         '</small>' +
         (pair ? '<em>' + pair.label + (pair.ready ? ' · ' + pair.desc : '') + '</em>' : '') +
         '</span><strong>' +
@@ -6690,7 +6698,7 @@ dialog.ga-play {
       impact(s, 'strike', b.x, b.y, '#ffa434');
       for (const e of [...s.enemies])
         if (distance(e, b) < 51 + k.blast * 6) {
-          if (s.evolved.storm) e.frozen = 1.2;
+          if (s.evolved.storm && e !== target) tryFreeze(s, e);
           if (e !== target) hitEnemy(s, e, (k.blast || 1) * (1 + 0.085 * s.rank), true);
         }
     }
@@ -6706,17 +6714,22 @@ dialog.ga-play {
 
   // One active encounter at a time. The clock follows simulation time only.
   const bosses = [
-    { time: 60, name: '钢铁巨兽', moves: ['三联炮', '冲撞'], hp: 48, tint: '#ffad42' },
-    { time: 180, name: '导弹统领', moves: ['追踪弹', '弹雨'], hp: 112, tint: '#fb6661' },
-    { time: 300, name: '雷霆战车', moves: ['扫射激光', '电网'], hp: 194, tint: '#55d9ff' },
-    { time: 480, name: '战争堡垒', moves: ['交叉火力', '召唤援军'], hp: 305, tint: '#bfa2ff' },
-    { time: 600, name: '末日巨炮', moves: ['环形弹幕', '地毯轰炸'], hp: 435, tint: '#ff6d9c' },
+    { time: 55, name: '钢铁巨兽', moves: ['三联炮', '冲撞'], hp: 48, tint: '#ffad42' },
+    { time: 155, name: '导弹统领', moves: ['追踪弹', '弹雨'], hp: 112, tint: '#fb6661' },
+    { time: 255, name: '雷霆战车', moves: ['扫射激光', '电网'], hp: 194, tint: '#55d9ff' },
+    { time: 405, name: '战争堡垒', moves: ['交叉火力', '召唤援军'], hp: 305, tint: '#bfa2ff' },
+    { time: 505, name: '末日巨炮', moves: ['环形弹幕', '地毯轰炸'], hp: 435, tint: '#ff6d9c' },
   ];
   function nextBoss(s) {
     const cycle = Math.floor(s.bossCount / 5),
       id = s.bossCount % 5,
       def = bosses[id];
-    return { ...def, id, cycle, due: Math.max(def.time + cycle * 600, s.rest) };
+    return {
+      ...def,
+      id,
+      cycle,
+      due: Math.max(def.time + cycle * bosses[bosses.length - 1].time, s.rest),
+    };
   }
   function spawnBoss(s, d) {
     if (s.event?.risk) endEvent(s);
@@ -6739,7 +6752,6 @@ dialog.ga-play {
     };
     s.boss = e;
     s.enemies.push(e);
-    s.entry = s.entry.filter((a) => a.platoon);
     s.guard = Math.max(s.guard, 1.5);
     crush(s, e);
     impact(s, 'entry', e.x, e.y, d.tint);
@@ -6980,6 +6992,7 @@ dialog.ga-play {
       poly(c, '#ffe28a', -10, -6, -4, -1, 0, -8, 4, -1, 10, -6, 7, 5, -7, 5);
       rect(c, -6, 7, 12, 2, '#fff4b3');
     }
+    if (e.frozen > 0) ring(c, 0, 0, 32, '#68edff', 3);
     if (e.hit > 0) disc(c, 0, 0, 29, '#fff7dc72');
     c.restore();
     if (e.wind > 0) ring(c, e.x, e.y, 35, '#ffde6d', 3, -PI / 2, -PI / 2 + tau * (1 - e.wind / 1.32));
@@ -7092,7 +7105,6 @@ dialog.ga-play {
       );
       if (e) {
         const k = s.skills;
-        if (k.ice) e.chill = 1.5;
         if (k.fire) {
           e.burn = 2;
           e.tick = e.tick || 0.45;
@@ -7105,6 +7117,7 @@ dialog.ga-play {
           !b.pass;
         if (shield) impact(s, 'block', b.x, b.y, '#6feafa');
         hitEnemy(s, e, b.damage * (shield ? 0.48 : 1), true);
+        tryFreeze(s, e);
         explodeAmmo(s, b, e);
         if (b.pass > 0) {
           (b.hit ??= []).push(e.serial);
@@ -7146,10 +7159,7 @@ dialog.ga-play {
       if (e !== s.boss) return;
       dt *= 0.75;
     }
-    if (e.chill > 0) {
-      e.chill -= dt;
-      dt *= 1 - (e === s.boss ? 0.08 : 0.23) * s.skills.ice;
-    }
+
     if (e === s.boss) {
       bossAI(s, e, dt);
       return;
@@ -7526,7 +7536,7 @@ dialog.ga-play {
     const base = 0.62 + 0.115 * Math.min(11, levels) + 0.092 * Math.max(0, levels - 11);
     return Math.round(base * (1 + 0.25 * s.skills.power) * 100) / 100;
   }
-  // Time anchors for regular troops. Event units, assault waves and commanders have independent budgets.
+  // Minimum regular strength for catch-up spawns. Timed reinforcements continue above it.
   const strength = [
     [0, 8],
     [30, 12],
@@ -7539,7 +7549,7 @@ dialog.ga-play {
     [900, 55],
     [1200, 60],
   ];
-  function maxTroops(t) {
+  function troopBaseline(t) {
     for (let j = 1; j < strength.length; j++) {
       const [end, to] = strength[j],
         [start, from] = strength[j - 1];
@@ -7607,6 +7617,8 @@ dialog.ga-play {
       gunClock: 0,
       lowFx: false,
       frameCost: 16,
+      reinforcementIn: 5,
+      summonIn: 0,
       spawnTurn: 0,
       spawnSerial: 0,
       recent: [],
@@ -7751,50 +7763,80 @@ dialog.ga-play {
   function regular(e) {
     return !e.special && !e.platoon && !e.raid && e.kind !== 'boss';
   }
+  // A visible warning is a commitment. Keep the same order if its tile becomes unsafe.
+  function clearLanding(s, a) {
+    return (
+      walkable(s.map[a.i]) &&
+      distance(a, s.player) >= 90 &&
+      !s.enemies.some((e) => distance(a, e) < (e === s.boss ? 47 : 31)) &&
+      !s.allies.some((e) => distance(a, e) < 30)
+    );
+  }
+  function redirectLanding(s, a) {
+    const cx = a.i % COLS,
+      cy = Math.floor(a.i / COLS);
+    let best = Infinity,
+      tile = -1;
+    for (let y = Math.max(0, cy - 3); y <= Math.min(ROWS - 1, cy + 3); y++) {
+      for (let x = Math.max(0, cx - 3); x <= Math.min(COLS - 1, cx + 3); x++) {
+        const i = y * COLS + x;
+        if (i === a.i || !walkable(s.map[i])) continue;
+        const p = { ...centre(i), i };
+        const cost = distance(a, p) + (onScreen(s, p, -16) ? 0 : 120);
+        if (
+          cost >= best ||
+          !clearLanding(s, p) ||
+          s.entry.some((b) => b !== a && distance(b, p) < 43) ||
+          s.caches.some((b) => distance(b, p) < 29) ||
+          s.pickups.some((b) => distance(b, p) < 26) ||
+          (s.event?.target && distance(p, s.event.target) < 40)
+        )
+          continue;
+        best = cost;
+        tile = i;
+      }
+    }
+    if (tile < 0) tile = reinforcementTile(s);
+    if (tile >= 0) Object.assign(a, centre(tile), { i: tile });
+    a.wait = a.ttl = tile < 0 ? 0.45 : 1;
+  }
   function reinforce(s, dt) {
     waveTick(s, dt);
     if ((s.recycle -= dt) <= 0) {
       s.recycle = 1;
-      s.enemies = s.enemies.filter((e) => e === s.boss || e.special || distance(e, s.player) < 480);
+      s.enemies = s.enemies.filter((e) => e === s.boss || e.special || distance(e, s.player) < 600);
     }
-    const cap = maxTroops(s.time),
-      count = s.enemies.filter(regular).length + s.entry.filter(regular).length;
-    const missing = cap - count,
-      urgent = count < cap * 0.55;
-    s.respawn -= dt;
-    if (missing > 0 && (s.respawn <= 0 || (urgent && s.respawn > 0.31))) {
-      const batch = Math.min(missing, urgent ? 6 : Math.min(6, 2 + Math.floor(s.time / 150)));
+    // Timed reinforcements are independent of the catch-up target, even in a full army.
+    if ((s.reinforcementIn -= dt) <= 0) {
+      const i = reinforcementTile(s);
+      if (i >= 0) s.entry.push({ ...centre(i), i, ttl: 1.15, wait: 1.15 });
+      s.reinforcementIn = i < 0 ? 0.35 : Math.max(1.5, 5 - s.time / 150);
+    }
+    if ((s.respawn -= dt) <= 0) {
+      const target = troopBaseline(s.time);
+      const count = s.enemies.filter(regular).length + s.entry.filter(regular).length;
+      const urgent = count < target * 0.55;
+      const batch = Math.min(target - count, urgent ? 6 : Math.min(6, 2 + Math.floor(s.time / 150)));
       for (let j = 0; j < batch; j++) {
         const i = reinforcementTile(s, s.boss && !s.summon ? 2 : undefined);
-        if (i < 0) continue;
+        if (i < 0) break;
         const wait = 1.15 + j * 0.09;
         s.entry.push({ ...centre(i), i, ttl: wait, wait });
       }
       s.respawn = urgent ? 0.3 : Math.max(0.3, 0.8 - s.time / 1100);
     }
-    if (
-      s.boss &&
-      s.summon > 0 &&
-      s.entry.filter((e) => e.raid).length < 4 &&
-      s.enemies.filter((e) => e.raid).length < 6
-    ) {
+    if (s.boss && s.summon > 0 && (s.summonIn -= dt) <= 0) {
       const i = reinforcementTile(s, 0);
       if (i >= 0) {
         s.entry.push({ ...centre(i), i, ttl: 1.25, raid: true });
         s.summon--;
       }
+      s.summonIn = 0.25;
     }
     for (const a of s.entry) {
       if ((a.ttl -= dt) > 0) continue;
-      if (
-        distance(a, s.player) < 128 ||
-        s.enemies.some((e) => distance(e, a) < (e === s.boss ? 47 : 31))
-      ) {
-        if (a.platoon && a.retries !== 3) {
-          const i = reinforcementTile(s, 1);
-          if (i >= 0)
-            Object.assign(a, centre(i), { i, ttl: 1.2, wait: 1.2, retries: (a.retries || 0) + 1 });
-        }
+      if (!clearLanding(s, a)) {
+        redirectLanding(s, a);
         continue;
       }
       const e = deploy(s, a.i, a.kind || (a.raid ? 'scout' : chooseKind(s)));
@@ -8215,9 +8257,39 @@ dialog.ga-play {
     disc(c, x, y - 1, 11, '#aa3e2d');
     disc(c, x, y - 3, 10, '#f57239');
     ring(c, x, y - 3, 8, '#ffba54', 1.5);
-    poly(c, '#462f2a', x - 7, y + 2, x, y - 10, x + 7, y + 2);
-    rect(c, x - 1, y - 6, 2, 4, '#ffd479');
-    rect(c, x - 1, y - 1, 2, 2, '#ffd479');
+    disc(c, x, y - 3, 7.5, '#57272a');
+    c.save();
+    c.translate(x, y - 3);
+    poly(
+      c,
+      '#ff9239',
+      -5,
+      0,
+      -4,
+      -4,
+      -2,
+      -2,
+      0,
+      -7,
+      3,
+      -3,
+      3,
+      -1,
+      5,
+      -3,
+      5,
+      2,
+      3,
+      5,
+      0,
+      6,
+      -3,
+      5,
+      -5,
+      2,
+    );
+    poly(c, '#fff4a2', -2, 1, 0, -3, 1, 0, 3, 1, 2, 4, 0, 5, -2, 4, -3, 2);
+    c.restore();
   }
   function drawDrop(c, a, s) {
     const color = drops[a.kind].color,
@@ -8309,7 +8381,11 @@ dialog.ga-play {
       ring(c, 0, 0, 61, '#be263c', 2);
     }
     if (a.burn > 0) ring(c, 0, 0, 17, '#f46a28', 2);
-    if (a.frozen > 0 || a.chill > 0) ring(c, 0, 0, 17, '#68edff', 2);
+    if (a.frozen > 0) {
+      disc(c, 0, 0, 20, '#84efff88');
+      ring(c, 0, 0, 19, '#d6ffff', 2);
+      ring(c, 0, 0, 19, '#009fdc', 3, -PI / 2, -PI / 2 + (tau * a.frozen) / iceDuration);
+    }
     if (a === s.lock || (s.hitMark && player)) {
       for (let n = 0; n < 4; n++)
         ring(
@@ -8352,7 +8428,7 @@ dialog.ga-play {
     c.restore();
     c.save();
     c.rotate(a.aim + PI / 2);
-    if (a.wind > 0 && !s.buff.frost && a.kind !== 'mortar') {
+    if (a.wind > 0 && !(a.frozen > 0) && !s.buff.frost && a.kind !== 'mortar') {
       const range = Math.min(a.kind === 'sniper' ? 410 : 148, distance(a, s.player));
       c.setLineDash([4, 4]);
       stroke(c, 0, -19, 0, -range, '#d33c3999', 2);
@@ -8964,8 +9040,8 @@ dialog.ga-play {
             specials[s.ult][0] +
             '\n西岸沙漠 · 东岸绿地 · 木桥可通行\n主炮 ' +
             cannon(s).toFixed(2) +
-            ' · 常规敌军上限 ' +
-            maxTroops(s.time) +
+            ' · 在场敌车 ' +
+            s.enemies.length +
             ' 辆\n' +
             '首领已击破 ' +
             s.bossCount +
